@@ -1,0 +1,159 @@
+<style>
+/* Keep long code lines inside the article column in both of the blog themes. */
+main#quarto-document-content {min-width: 0; width: 100%}
+main#quarto-document-content pre {overflow-x: auto}
+main#quarto-document-content .math.display {display: block; overflow-x: auto}
+#title-block-header h1.title {text-wrap: balance}
+#tennis-splits {scroll-margin-top: 90px}
+@media (max-width: 520px) {
+  main#quarto-document-content table {font-size: min(3.6vw, .82rem)}
+  main#quarto-document-content th, main#quarto-document-content td {padding: .42rem .3rem}
+  main#quarto-document-content .math.display {font-size: min(3.45vw, .85rem)}
+  main#quarto-document-content div.sourceCode pre.sourceCode {padding: 1rem .7rem}
+  main#quarto-document-content div.sourceCode pre.sourceCode code {
+    white-space: pre;
+    font-size: .76rem !important;
+  }
+  main#quarto-document-content .cell-output-stdout {
+    padding: .8rem .65rem !important;
+    font-size: min(3.65vw, .82rem);
+  }
+}
+#tennis-splits {
+  --rule: var(--border-strong, #bac1c7);
+  --play: var(--accent, #0066cc);
+  margin: 1.5rem 0;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+  text-align: center;
+}
+#tennis-splits .chooser, #tennis-splits .keys {
+  display: flex;
+  gap: .5rem;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: .9rem;
+}
+#tennis-splits .chooser {font-weight: 600}
+#tennis-splits .chooser span {margin-right: .4rem}
+#tennis-splits button {
+  appearance: none;
+  font: inherit;
+  color: inherit;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: transparent;
+  width: 44px;
+  height: 42px;
+  cursor: pointer;
+}
+#tennis-splits button:hover {border-color: var(--play)}
+#tennis-splits button:active {transform: scale(.97)}
+#tennis-splits button[aria-pressed="true"] {
+  color: var(--bs-body-bg, white);
+  background: var(--play);
+  border-color: var(--play);
+}
+#tennis-splits button:focus-visible {outline: 2px solid currentColor; outline-offset: 3px}
+#tennis-splits .order, #tennis-splits .pair, #tennis-splits .leaves {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#tennis-splits .order {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 1.1rem auto .8rem;
+}
+#tennis-splits .weather {position: relative; display: grid; justify-items: center; gap: 6px}
+#tennis-splits .weather + .weather {border-left: 1px dashed var(--rule)}
+#tennis-splits .weather svg {width: 44px; height: 44px; color: var(--play)}
+#tennis-splits .weather strong {font-size: 1.05rem; letter-spacing: -.02em}
+#tennis-splits .code {font: 600 .85rem ui-monospace, monospace; color: var(--muted)}
+#tennis-splits .marks {display: flex; gap: 4px; justify-content: center; padding: 3px 0}
+#tennis-splits i {display: inline-block; height: 10px; width: 10px; border-radius: 50%; background: var(--play)}
+#tennis-splits i.miss {background: transparent; border: 1.6px solid currentColor}
+#tennis-splits .keys {font-size: .82rem; gap: .4rem}
+#tennis-splits .keys i.miss {margin-left: .7rem}
+#tennis-splits .pair {margin: 1rem 0 0; border-block: 1px solid var(--rule)}
+#tennis-splits .stump {padding-block: 1.05rem; font-size: .86rem}
+#tennis-splits .stump + .stump {border-left: 1px solid var(--rule)}
+#tennis-splits .question {font-size: 1.05rem; letter-spacing: -.02em; font-weight: 650; padding: .3rem 0}
+#tennis-splits .fork {display:block; width: 100%; height: 24px; color: var(--rule)}
+#tennis-splits .leaf {font-size: .85rem; padding: .25rem 0 .65rem}
+#tennis-splits .leaf b {display: block; font-size: 1rem; color: var(--play)}
+#tennis-splits .score {font-size: .82rem; font-weight: 500}
+#tennis-splits .result {margin-top: .8rem; font-size: .9rem}
+@media (max-width: 660px) {
+  #tennis-splits .pair {grid-template-columns: minmax(0, 1fr)}
+  #tennis-splits .stump + .stump {border-left: 0; border-top: 1px solid var(--rule)}
+  #tennis-splits .weather strong {font-size: .9rem}
+  #tennis-splits .chooser span {margin: 0}
+  #tennis-splits .chooser {gap: .35rem; font-size: .83rem}
+  #tennis-splits .marks {gap: 3px}
+  #tennis-splits .stump {padding-block: .75rem}
+}
+</style>
+<script>
+(() => {
+  const figure = document.getElementById("tennis-splits");
+  if (!figure) return;
+  const cloud = '<path d="M12 32a8 8 0 0 1-1-16 12 12 0 0 1 23-1 8.5 8.5 0 0 1 1 17Z"/>';
+  const weather = {
+    Sunny: [2, 3, '<circle cx="24" cy="24" r="10"/><path d="M24 3v5m0 32v5M3 24h5m32 0h5M9 9l4 4m22 22 4 4M9 39l4-4m22-22 4-4"/>'],
+    Overcast: [4, 0, '<g transform="translate(0 4)">' + cloud + '</g>'],
+    Rain: [3, 2, cloud + '<path d="m16 37-2 5m11-5-2 5m11-5-2 5"/>']
+  };
+  const icon = (label, index) => {
+    const [yes, no, path] = weather[label];
+    return `<div class="weather">
+      <span class="code">${index}</span>
+      <svg aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">${path}</svg>
+      <strong>${label}</strong>
+      <span class="marks" role="img" aria-label="${yes} Yes and ${no} No">
+        ${'<i></i>'.repeat(yes)}${'<i class="miss"></i>'.repeat(no)}
+      </span>
+    </div>`;
+  };
+  // The two fitted partitions are shown with the No prediction on the left.
+  const stump = (label, outlook) => {
+    const [question, left, right, score] = outlook
+      ? ['Is it overcast?', 'Sunny or Rain', 'Overcast', '0.226 bits · 9/14 correct']
+      : ['Is humidity high?', 'High', 'Normal', '0.152 bits · 10/14 correct'];
+    return `<div class="stump">
+      <div>${label}</div><div class="question">${question}</div>
+      <svg class="fork" aria-hidden="true" viewBox="0 0 100 24" preserveAspectRatio="none">
+        <path d="M50 0V9M25 24V9H75V24" stroke="currentColor" fill="none" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+      </svg>
+      <div class="leaves">
+        <div class="leaf">${left}<b>No</b></div>
+        <div class="leaf">${right}<b>Yes</b></div>
+      </div>
+      <div class="score">Gain ${score}</div>
+    </div>`;
+  };
+  figure.innerHTML = `<div class="chooser" role="group" aria-label="Choose a code for Overcast">
+    <span>Code for Overcast</span>
+    ${[0, 1, 2].map(n => `<button type="button" value="${n}">${n}</button>`).join('')}
+    </div>
+    <div class="order"></div>
+    <div class="keys"><i></i> Played <i class="miss"></i> Did not play</div>
+    <div class="pair"></div>
+    <div class="result" aria-live="polite"></div>`;
+  const buttons = figure.querySelectorAll("button");
+  function show(code) {
+    const labels = ["Sunny", "Rain"];
+    labels.splice(code, 0, "Overcast");
+    buttons.forEach(b => b.setAttribute("aria-pressed", String(+b.value === code)));
+    figure.querySelector(".order").innerHTML = labels.map(icon).join("");
+    figure.querySelector(".pair").innerHTML =
+      stump("Numeric codes", code !== 1) + stump("Categorical Outlook", true);
+    figure.querySelector(".result").textContent = code === 1
+      ? "No single threshold isolates Overcast. Only the categorical tree separates D1 and D3."
+      : `A threshold of ${code === 0 ? "0.5" : "1.5"} isolates Overcast. Both trees separate D1 and D3.`;
+  }
+  buttons.forEach(b => b.addEventListener("click", () => show(+b.value)));
+  const self = document.querySelector('main a[href$="#tennis-splits"]');
+  if (self) self.replaceWith(self.textContent);
+  show(1);
+})();
+</script>
