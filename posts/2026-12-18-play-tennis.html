@@ -8,9 +8,9 @@
 
 <meta name="author" content="Nipun Batra">
 <meta name="dcterms.date" content="2026-12-18">
-<meta name="description" content="I changed the numbers assigned to Sunny, Overcast and Rain in the Play Tennis dataset. My decision tree started asking about humidity. Why?">
+<meta name="description" content="The Play Tennis dataset has four features. I fit trees with six indicators, ten indicators and the original four columns. Do I get the same tree I draw in class?">
 
-<title>Should Overcast be 0, 1 or 2? – Nipun Batra Blog</title>
+<title>Do we still need one-hot encoding for decision trees? – Nipun Batra Blog</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -147,12 +147,12 @@ window.Quarto = {
 };
 </script>
 
-<meta property="og:title" content="Should Overcast be 0, 1 or 2? – Nipun Batra Blog">
-<meta property="og:description" content="I changed the numbers assigned to Sunny, Overcast and Rain in the Play Tennis dataset. My decision tree started asking about humidity. Why?">
+<meta property="og:title" content="Do we still need one-hot encoding for decision trees? – Nipun Batra Blog">
+<meta property="og:description" content="The Play Tennis dataset has four features. I fit trees with six indicators, ten indicators and the original four columns. Do I get the same tree I draw in class?">
 <meta property="og:image" content="play-tennis/figures/outlook.png">
 <meta property="og:site_name" content="Nipun Batra Blog">
-<meta name="twitter:title" content="Should Overcast be 0, 1 or 2? – Nipun Batra Blog">
-<meta name="twitter:description" content="I changed the numbers assigned to Sunny, Overcast and Rain in the Play Tennis dataset. My decision tree started asking about humidity. Why?">
+<meta name="twitter:title" content="Do we still need one-hot encoding for decision trees? – Nipun Batra Blog">
+<meta name="twitter:description" content="The Play Tennis dataset has four features. I fit trees with six indicators, ten indicators and the original four columns. Do I get the same tree I draw in class?">
 <meta name="twitter:image" content="play-tennis/figures/outlook.png">
 <meta name="twitter:card" content="summary_large_image">
 </head>
@@ -360,11 +360,11 @@ window.Quarto = {
 <header id="title-block-header" class="quarto-title-block default page-columns page-full">
   <div class="quarto-title-banner page-columns page-full">
     <div class="quarto-title column-body">
-      <h1 class="title">Should Overcast be 0, 1 or 2?</h1>
-            <p class="subtitle lead">Categorical splits in scikit-learn 1.10</p>
+      <h1 class="title">Do we still need one-hot encoding for decision trees?</h1>
+            <p class="subtitle lead">Play Tennis with scikit-learn 1.10</p>
                   <div>
         <div class="description">
-          I changed the numbers assigned to Sunny, Overcast and Rain in the Play Tennis dataset. My decision tree started asking about humidity. Why?
+          The Play Tennis dataset has four features. I fit trees with six indicators, ten indicators and the original four columns. Do I get the same tree I draw in class?
         </div>
       </div>
                           <div class="quarto-categories">
@@ -404,11 +404,11 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#why-does-1-matter" id="toc-why-does-1-matter" class="nav-link active" data-scroll-target="#why-does-1-matter">Why does 1 matter?</a></li>
-  <li><a href="#same-numbers-one-extra-argument" id="toc-same-numbers-one-extra-argument" class="nav-link" data-scroll-target="#same-numbers-one-extra-argument">Same numbers, one extra argument</a></li>
-  <li><a href="#wait-did-we-get-fewer-days-right" id="toc-wait-did-we-get-fewer-days-right" class="nav-link" data-scroll-target="#wait-did-we-get-fewer-days-right">Wait, did we get fewer days right?</a></li>
-  <li><a href="#what-about-a-random-forest" id="toc-what-about-a-random-forest" class="nav-link" data-scroll-target="#what-about-a-random-forest">What about a random forest?</a></li>
-  <li><a href="#try-all-six-orderings" id="toc-try-all-six-orderings" class="nav-link" data-scroll-target="#try-all-six-orderings">Try all six orderings</a></li>
+  <li><a href="#what-goes-into-fit" id="toc-what-goes-into-fit" class="nav-link active" data-scroll-target="#what-goes-into-fit">What goes into fit?</a></li>
+  <li><a href="#three-fits-on-the-same-data" id="toc-three-fits-on-the-same-data" class="nav-link" data-scroll-target="#three-fits-on-the-same-data">Three fits on the same data</a></li>
+  <li><a href="#do-we-get-the-same-information-gain-as-in-class" id="toc-do-we-get-the-same-information-gain-as-in-class" class="nav-link" data-scroll-target="#do-we-get-the-same-information-gain-as-in-class">Do we get the same information gain as in class?</a></li>
+  <li><a href="#when-does-a-categorical-split-do-better" id="toc-when-does-a-categorical-split-do-better" class="nav-link" data-scroll-target="#when-does-a-categorical-split-do-better">When does a categorical split do better?</a></li>
+  <li><a href="#and-random-forests" id="toc-and-random-forests" class="nav-link" data-scroll-target="#and-random-forests">And random forests?</a></li>
   </ul>
 </nav>
     </div>
@@ -420,40 +420,321 @@ window.Quarto = {
 
 
 
-<p>Here are two days from the Play Tennis dataset I use when <a href="https://github.com/nipunbatra/ml-teaching/blob/master/supervised/slides/decision-trees.pdf">teaching decision trees</a>. On both days it is hot, the humidity is high and the wind is weak.</p>
+<p>When I <a href="https://github.com/nipunbatra/ml-teaching/blob/master/supervised/slides/decision-trees.pdf">teach decision trees</a>, I start with a small table. We have the weather for 14 days and we know whether we played tennis on each day.</p>
+<p>Take day D3. It was <strong>Overcast, Hot, High humidity, Weak wind</strong>. We played.</p>
+<p>On the board, I can ask <em>“Is it overcast?”</em> In my Python code, the same day might look like <code>[0, 0, 1, 0, 0, 1]</code>. Where did Overcast go?</p>
+<p><a href="https://scikit-learn.org/stable/auto_examples/release_highlights/plot_release_highlights_1_10_0.html#native-categorical-support-in-decision-trees-and-random-forests">scikit-learn 1.10</a> lets us pass categorical features directly to decision trees and random forests. I tried this on the same 14 days. <strong>All three fully grown trees got 14/14 training examples right.</strong> What changed was how the trees arrived at their answers.</p>
+<section id="what-goes-into-fit" class="level2">
+<h2 class="anchored" data-anchor-id="what-goes-into-fit">What goes into fit?</h2>
+<p>I used scikit-learn <strong>1.10.0 throughout</strong>. The first table shows the indicators I would have fed to earlier versions. The second shows the original categories. <code>Day</code> is the row index and <code>Play</code> is the target. Neither goes into the feature matrix.</p>
+<div id="tennis-inputs">
+
+</div>
+<p><strong>Numeric input · 6 columns</strong></p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
 <th style="text-align: left;">Day</th>
-<th style="text-align: left;">Outlook</th>
-<th style="text-align: left;">Play</th>
+<th style="text-align: right;">Rain</th>
+<th style="text-align: right;">Sunny</th>
+<th style="text-align: right;">Hot</th>
+<th style="text-align: right;">Mild</th>
+<th style="text-align: right;">Normal</th>
+<th style="text-align: right;">Weak</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">D1</td>
-<td style="text-align: left;">Sunny</td>
-<td style="text-align: left;">No</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
 </tr>
 <tr class="even">
+<td style="text-align: left;">D2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
 <td style="text-align: left;">D3</td>
-<td style="text-align: left;">Overcast</td>
-<td style="text-align: left;">Yes</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">D4</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">D5</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">D6</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">D7</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">D8</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">D9</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">D10</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">D11</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">D12</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">D13</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">D14</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
 </tr>
 </tbody>
 </table>
-<p>Suppose I let a decision tree ask just <strong>one yes/no question</strong>. Will it be able to tell these two days apart?</p>
-<p>If I give the tree integer codes, the answer depends on the number I assign to Overcast!</p>
-<p><a href="https://scikit-learn.org/stable/auto_examples/release_highlights/plot_release_highlights_1_10_0.html#native-categorical-support-in-decision-trees-and-random-forests">scikit-learn 1.10</a> lets us tell a decision tree that <code>Outlook</code> is categorical. Let’s see what difference that makes. Both trees get the same 14 days and all four weather features. Try moving Overcast from the middle to either end in the <a href="https://nipunbatra.github.io/blog/posts/2026-12-18-play-tennis.html#tennis-splits">interactive figure</a>.</p>
-<div id="tennis-splits">
-
-</div>
-<p>When Overcast is 1, the tree using numeric codes asks about <strong>Humidity</strong>. D1 and D3 both go to the High branch, so it predicts No for both. The categorical tree asks <strong>“Is it overcast?”</strong> and gets both days right.</p>
-<section id="why-does-1-matter" class="level2">
-<h2 class="anchored" data-anchor-id="why-does-1-matter">Why does 1 matter?</h2>
-<p>Let’s count how often we played for each value of <code>Outlook</code> in the <a href="https://github.com/nipunbatra/ml-teaching/blob/master/shared/datasets/tennis-discrete-output.csv">CSV from my course</a>. You can <a href="https://colab.research.google.com/github/nipunbatra/blog/blob/master/posts/2026-12-18-play-tennis.ipynb">run this notebook in Colab</a>. I used scikit-learn 1.10.0 and pandas 3.1.2.</p>
+<p><strong>Categorical input · 4 columns</strong></p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Day</th>
+<th style="text-align: right;">Outlook</th>
+<th style="text-align: right;">Temp</th>
+<th style="text-align: right;">Humidity</th>
+<th style="text-align: right;">Windy</th>
+<th style="text-align: right;">Play</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">D1</td>
+<td style="text-align: right;">Sunny</td>
+<td style="text-align: right;">Hot</td>
+<td style="text-align: right;">High</td>
+<td style="text-align: right;">Weak</td>
+<td style="text-align: right;">No</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">D2</td>
+<td style="text-align: right;">Sunny</td>
+<td style="text-align: right;">Hot</td>
+<td style="text-align: right;">High</td>
+<td style="text-align: right;">Strong</td>
+<td style="text-align: right;">No</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">D3</td>
+<td style="text-align: right;">Overcast</td>
+<td style="text-align: right;">Hot</td>
+<td style="text-align: right;">High</td>
+<td style="text-align: right;">Weak</td>
+<td style="text-align: right;">Yes</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">D4</td>
+<td style="text-align: right;">Rain</td>
+<td style="text-align: right;">Mild</td>
+<td style="text-align: right;">High</td>
+<td style="text-align: right;">Weak</td>
+<td style="text-align: right;">Yes</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">D5</td>
+<td style="text-align: right;">Rain</td>
+<td style="text-align: right;">Cool</td>
+<td style="text-align: right;">Normal</td>
+<td style="text-align: right;">Weak</td>
+<td style="text-align: right;">Yes</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">D6</td>
+<td style="text-align: right;">Rain</td>
+<td style="text-align: right;">Cool</td>
+<td style="text-align: right;">Normal</td>
+<td style="text-align: right;">Strong</td>
+<td style="text-align: right;">No</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">D7</td>
+<td style="text-align: right;">Overcast</td>
+<td style="text-align: right;">Cool</td>
+<td style="text-align: right;">Normal</td>
+<td style="text-align: right;">Strong</td>
+<td style="text-align: right;">Yes</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">D8</td>
+<td style="text-align: right;">Sunny</td>
+<td style="text-align: right;">Mild</td>
+<td style="text-align: right;">High</td>
+<td style="text-align: right;">Weak</td>
+<td style="text-align: right;">No</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">D9</td>
+<td style="text-align: right;">Sunny</td>
+<td style="text-align: right;">Cool</td>
+<td style="text-align: right;">Normal</td>
+<td style="text-align: right;">Weak</td>
+<td style="text-align: right;">Yes</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">D10</td>
+<td style="text-align: right;">Rain</td>
+<td style="text-align: right;">Mild</td>
+<td style="text-align: right;">Normal</td>
+<td style="text-align: right;">Weak</td>
+<td style="text-align: right;">Yes</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">D11</td>
+<td style="text-align: right;">Sunny</td>
+<td style="text-align: right;">Mild</td>
+<td style="text-align: right;">Normal</td>
+<td style="text-align: right;">Strong</td>
+<td style="text-align: right;">Yes</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">D12</td>
+<td style="text-align: right;">Overcast</td>
+<td style="text-align: right;">Mild</td>
+<td style="text-align: right;">High</td>
+<td style="text-align: right;">Strong</td>
+<td style="text-align: right;">Yes</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">D13</td>
+<td style="text-align: right;">Overcast</td>
+<td style="text-align: right;">Hot</td>
+<td style="text-align: right;">Normal</td>
+<td style="text-align: right;">Weak</td>
+<td style="text-align: right;">Yes</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">D14</td>
+<td style="text-align: right;">Rain</td>
+<td style="text-align: right;">Mild</td>
+<td style="text-align: right;">High</td>
+<td style="text-align: right;">Strong</td>
+<td style="text-align: right;">No</td>
+</tr>
+</tbody>
+</table>
+<p>Look at the first two bits for D3. They answer <em>“Is it raining?”</em> and <em>“Is it sunny?”</em> Both answers are No.&nbsp;Since we have only three possibilities, we know it was overcast.</p>
+<p>With <span class="math inline">\(k\)</span> categories, we can use <span class="math inline">\(k-1\)</span> indicators and let all zeros stand for the omitted category. The columns in the first table are short for <code>Outlook_Rain</code>, <code>Outlook_Sunny</code>, <code>Temp_Hot</code>, <code>Temp_Mild</code>, <code>Humidity_Normal</code> and <code>Windy_Weak</code>. We omitted Overcast, Cool, High and Strong, respectively, from the four features. That gives us <span class="math inline">\(2+2+1+1=6\)</span> input columns.</p>
+<p><a href="https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.OneHotEncoder.html">Dropping a column</a> is optional for a decision tree. The usual reason to drop one is to avoid perfect collinearity in a linear model with an intercept. If we keep all the indicators, we get <span class="math inline">\(3+3+2+2=10\)</span> columns. Consider just <code>Outlook</code>.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Outlook</th>
+<th style="text-align: center;">Rain, Sunny</th>
+<th style="text-align: center;">Overcast, Rain, Sunny</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Sunny</td>
+<td style="text-align: center;">0 1</td>
+<td style="text-align: center;">0 0 1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Overcast</td>
+<td style="text-align: center;"><strong>0 0</strong></td>
+<td style="text-align: center;"><strong>1 0 0</strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Rain</td>
+<td style="text-align: center;">1 0</td>
+<td style="text-align: center;">0 1 0</td>
+</tr>
+</tbody>
+</table>
+<p>We can recover Overcast from either representation. But <strong>can the tree recognise it in one question?</strong></p>
+</section>
+<section id="three-fits-on-the-same-data" class="level2">
+<h2 class="anchored" data-anchor-id="three-fits-on-the-same-data">Three fits on the same data</h2>
+<p>You can <a href="https://colab.research.google.com/github/nipunbatra/blog/blob/master/posts/2026-12-18-play-tennis.ipynb">run this notebook in Colab</a>. I’ll use the <a href="https://github.com/nipunbatra/ml-teaching/blob/master/shared/datasets/tennis-discrete-output.csv">CSV from my course</a> and the same entropy criterion and random seed for all three trees. I’ll let each tree grow to its full depth.</p>
 <div id="tennis-01" class="cell" data-execution_count="1">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># In a fresh notebook, run this first if needed.</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># If needed, run this in a fresh notebook first.</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co"># %pip install scikit-learn==1.10.0 pandas==3.1.2</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
@@ -465,213 +746,215 @@ window.Quarto = {
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">"shared/datasets/tennis-discrete-output.csv"</span></span>
 <span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.read_csv(url, index_col<span class="op">=</span><span class="st">"Day"</span>)</span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> df.drop(columns<span class="op">=</span><span class="st">"Play"</span>).astype(<span class="st">"category"</span>)</span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> df[<span class="st">"Play"</span>]</span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>order <span class="op">=</span> [<span class="st">"Sunny"</span>, <span class="st">"Overcast"</span>, <span class="st">"Rain"</span>]</span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>X[<span class="st">"Outlook"</span>] <span class="op">=</span> X[<span class="st">"Outlook"</span>].cat.reorder_categories(order)</span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.crosstab(X[<span class="st">"Outlook"</span>], y))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>Play      No  Yes
-Outlook          
-Sunny      3    2
-Overcast   0    4
-Rain       2    3</code></pre>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>X, y <span class="op">=</span> df.drop(columns<span class="op">=</span><span class="st">"Play"</span>), df[<span class="st">"Play"</span>]</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>params <span class="op">=</span> <span class="bu">dict</span>(criterion<span class="op">=</span><span class="st">"entropy"</span>, random_state<span class="op">=</span><span class="dv">0</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-</div>
-<p>We played on <strong>all four</strong> overcast days (D3, D7, D12 and D13). Can we put these four days in a leaf of their own?</p>
-<p>Suppose we give Sunny, Overcast and Rain the numbers 0, 1 and 2 respectively. A numeric split on the code <span class="math inline">\(x\)</span> has two choices.</p>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th style="text-align: left;">Test</th>
-<th style="text-align: left;">Left child</th>
-<th style="text-align: left;">Right child</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;"><span class="math inline">\(x \leq 0.5\)</span></td>
-<td style="text-align: left;">Sunny</td>
-<td style="text-align: left;">Overcast, Rain</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><span class="math inline">\(x \leq 1.5\)</span></td>
-<td style="text-align: left;">Sunny, Overcast</td>
-<td style="text-align: left;">Rain</td>
-</tr>
-</tbody>
-</table>
-<p>Neither isolates Overcast. If we assign Overcast 0 or 2, a single threshold works. There is no reason for the weather to have any of these orderings.</p>
-<p>In my slides, I draw <strong>three</strong> branches from <code>Outlook</code>. We check the humidity on sunny days and the wind on rainy days. On overcast days, we play.</p>
-<p>scikit-learn still makes a <strong>binary</strong> split. It can now put Sunny and Rain together in one child and Overcast in the other.</p>
-</section>
-<section id="same-numbers-one-extra-argument" class="level2">
-<h2 class="anchored" data-anchor-id="same-numbers-one-extra-argument">Same numbers, one extra argument</h2>
-<p>Let’s fit two decision stumps (trees of depth one). We’ll change just one argument in the second fit.</p>
+<p>First, I’ll convert the categories to indicators myself. Giving Sunny, Overcast and Rain the numbers 0, 1 and 2 would impose an arbitrary order. A threshold on those numbers could never isolate the middle value in one split. With <code>drop_first=True</code>, pandas drops the alphabetically first value of each feature here.</p>
 <div id="tennis-03" class="cell" data-execution_count="2">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>codes <span class="op">=</span> X.<span class="bu">apply</span>(<span class="kw">lambda</span> col: col.cat.codes)</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>params <span class="op">=</span> <span class="bu">dict</span>(max_depth<span class="op">=</span><span class="dv">1</span>, criterion<span class="op">=</span><span class="st">"entropy"</span>, random_state<span class="op">=</span><span class="dv">0</span>)</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>numeric <span class="op">=</span> DecisionTreeClassifier(<span class="op">**</span>params).fit(codes, y)</span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>categorical <span class="op">=</span> DecisionTreeClassifier(</span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">**</span>params, categorical_features<span class="op">=</span>[<span class="st">"Outlook"</span>]</span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>).fit(codes, y)</span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> root(tree):</span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> tree.feature_names_in_[tree.tree_.feature[<span class="dv">0</span>]]</span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> tree <span class="kw">in</span> [numeric, categorical]:</span>
-<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(root(tree), tree.predict(codes.loc[[<span class="st">"D1"</span>, <span class="st">"D3"</span>]]))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>Humidity ['No' 'No']
-Outlook ['No' 'Yes']</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>six <span class="op">=</span> pd.get_dummies(X, drop_first<span class="op">=</span><span class="va">True</span>, dtype<span class="op">=</span><span class="bu">int</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>ten <span class="op">=</span> pd.get_dummies(X, dtype<span class="op">=</span><span class="bu">int</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>reduced <span class="op">=</span> DecisionTreeClassifier(<span class="op">**</span>params).fit(six, y)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>one_hot <span class="op">=</span> DecisionTreeClassifier(<span class="op">**</span>params).fit(ten, y)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-</div>
-<p>Here we only marked <code>Outlook</code> as categorical. The other three columns were identical in both fits.</p>
-<p>In practice, I’d skip the codes altogether. We already set the pandas dtype of the four columns to <code>category</code>. The option <code>"from_dtype"</code> picks them up. Ordinary string columns won’t get picked up automatically.</p>
+<p>Now let’s keep the original four columns. I need to tell pandas that these are categories. The values in the table stay exactly the same.</p>
 <div id="tennis-05" class="cell" data-execution_count="3">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>native <span class="op">=</span> DecisionTreeClassifier(</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="op">**</span>params, categorical_features<span class="op">=</span><span class="st">"from_dtype"</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>).fit(X, y)</span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>one_hot <span class="op">=</span> pd.get_dummies(X)</span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>encoded <span class="op">=</span> DecisionTreeClassifier(<span class="op">**</span>params).fit(one_hot, y)</span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Cols  Root               Correct"</span>)</span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> tree, data <span class="kw">in</span> [(numeric, codes), (encoded, one_hot), (native, X)]:</span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    correct <span class="op">=</span> (tree.predict(data) <span class="op">==</span> y).<span class="bu">sum</span>()</span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>data<span class="sc">.</span>shape[<span class="dv">1</span>]<span class="sc">:4}</span><span class="ss">  </span><span class="sc">{</span>root(tree)<span class="sc">:17}</span><span class="ss">  </span><span class="sc">{</span>correct<span class="sc">:2}</span><span class="ss">/14"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>four <span class="op">=</span> X.astype(<span class="st">"category"</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>native <span class="op">=</span> DecisionTreeClassifier(</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    categorical_features<span class="op">=</span><span class="st">"from_dtype"</span>, <span class="op">**</span>params</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>).fit(four, y)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The <code>"from_dtype"</code> option looks for categorical dtypes. Ordinary string columns from <code>read_csv</code> won’t be detected automatically. If we also had a numerical feature such as rainfall in mm, I’d leave that column numeric.</p>
+<div id="tennis-07" class="cell" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>fits <span class="op">=</span> [(reduced, six), (one_hot, ten), (native, four)]</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Cols  Depth  Leaves  Correct"</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> tree, data <span class="kw">in</span> fits:</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> data.shape[<span class="dv">1</span>]</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    d <span class="op">=</span> tree.get_depth()</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    leaves <span class="op">=</span> tree.get_n_leaves()</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    right <span class="op">=</span> (tree.predict(data) <span class="op">==</span> y).<span class="bu">sum</span>()</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>n<span class="sc">:4}</span><span class="ss">  </span><span class="sc">{</span>d<span class="sc">:5}</span><span class="ss">  </span><span class="sc">{</span>leaves<span class="sc">:6}</span><span class="ss">  </span><span class="sc">{</span>right<span class="sc">:2}</span><span class="ss">/14"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Cols  Root               Correct
-   4  Humidity           10/14
-  10  Outlook_Overcast    9/14
-   4  Outlook             9/14</code></pre>
+<pre><code>Cols  Depth  Leaves  Correct
+   6      4       7  14/14
+  10      4       7  14/14
+   4      4       7  14/14</code></pre>
 </div>
 </div>
-<p>One-hot encoding works nicely here. The column <code>Outlook_Overcast</code> gives us exactly the question we wanted, and the same split as the native tree. In fact, with three categories, <strong>every</strong> binary partition is one category versus the other two. With four categories we could also want a split such as <span class="math inline">\(\{a,b\}\)</span> versus <span class="math inline">\(\{c,d\}\)</span>. A single one-hot column cannot express that split.</p>
+<p>All three trees have depth 4, seven leaves and <strong>100% training accuracy</strong>. This doesn’t tell us which will predict a new day better. Let’s trace a single prediction.</p>
+<div id="tennis-paths">
+
+</div>
+<p>For D3, the six-column tree checks three indicators in succession. Is the humidity Normal? No.&nbsp;Is it Sunny? No.&nbsp;Is the wind Weak? Yes. It predicts Yes. The ten-column tree tests <code>Outlook_Overcast</code> and is done. The native tree asks the same question directly on <code>Outlook</code>.</p>
+<p>The six-column tree had enough information to identify Overcast. To do so using only the Outlook indicators, it would have had to test <strong>both</strong> Rain and Sunny. A tree looks at one column at a time. This changes which question looks best at the root.</p>
 </section>
-<section id="wait-did-we-get-fewer-days-right" class="level2">
-<h2 class="anchored" data-anchor-id="wait-did-we-get-fewer-days-right">Wait, did we get fewer days right?</h2>
-<p>Yes! The numeric tree gets 10 days right and the categorical tree gets 9. Let’s look at the two leaves of each tree.</p>
+<section id="do-we-get-the-same-information-gain-as-in-class" class="level2">
+<h2 class="anchored" data-anchor-id="do-we-get-the-same-information-gain-as-in-class">Do we get the same information gain as in class?</h2>
+<p>We start with 9 Yes and 5 No.&nbsp;The entropy is 0.9403 bits.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
-<th style="text-align: left;">Split on</th>
-<th style="text-align: left;">Leaf</th>
+<th style="text-align: left;">Outlook</th>
 <th style="text-align: right;">Yes</th>
 <th style="text-align: right;">No</th>
-<th style="text-align: left;">Predict</th>
+<th style="text-align: right;">Entropy (bits)</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;">Humidity</td>
-<td style="text-align: left;">High</td>
+<td style="text-align: left;">Sunny</td>
+<td style="text-align: right;">2</td>
 <td style="text-align: right;">3</td>
-<td style="text-align: right;">4</td>
-<td style="text-align: left;">No</td>
+<td style="text-align: right;">0.9710</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;"></td>
-<td style="text-align: left;">Normal</td>
-<td style="text-align: right;">6</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: left;">Yes</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">Outlook</td>
-<td style="text-align: left;">Sunny or Rain</td>
-<td style="text-align: right;">5</td>
-<td style="text-align: right;">5</td>
-<td style="text-align: left;">No</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"></td>
 <td style="text-align: left;">Overcast</td>
 <td style="text-align: right;">4</td>
 <td style="text-align: right;">0</td>
-<td style="text-align: left;">Yes</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Rain</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.9710</td>
 </tr>
 </tbody>
 </table>
-<p>For Humidity, we get <span class="math inline">\(4+6=10\)</span> correct. For Outlook, we get <span class="math inline">\(5+4=9\)</span>. The 5–5 tie goes to No, the first class in <code>native.classes_</code>.</p>
-<p>We asked the tree to maximize <strong>information gain</strong>, the reduction in entropy after a split. Before the split we have 9 Yes and 5 No, giving us an entropy of 0.940 bits. After splitting on Overcast, four days have zero entropy and the remaining ten have one bit each. So the gain is</p>
-<p><span class="math display">\[
-0.940 - \left(\frac{4}{14}\times 0 + \frac{10}{14}\times 1\right) = 0.226 \text{ bits}.
-\]</span></p>
-<p>Let’s compute the gain directly from the fitted trees.</p>
-<div id="tennis-07" class="cell" data-execution_count="4">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> gain(stump):</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    parent, left, right <span class="op">=</span> stump.tree_.impurity</span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    n, n_left, n_right <span class="op">=</span> stump.tree_.n_node_samples</span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> parent <span class="op">-</span> (n_left <span class="op">*</span> left <span class="op">+</span> n_right <span class="op">*</span> right) <span class="op">/</span> n</span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>outlook_only <span class="op">=</span> DecisionTreeClassifier(<span class="op">**</span>params).fit(codes[[<span class="st">"Outlook"</span>]], y)</span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> label, tree <span class="kw">in</span> [(<span class="st">"Outlook codes"</span>, outlook_only),</span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>                    (<span class="st">"Humidity"</span>, numeric),</span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>                    (<span class="st">"Outlook categories"</span>, native)]:</span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>label<span class="sc">:18}</span><span class="ss">  </span><span class="sc">{</span>gain(tree)<span class="sc">:.3f}</span><span class="ss"> bits"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>Outlook codes       0.102 bits
-Humidity            0.152 bits
-Outlook categories  0.226 bits</code></pre>
+<p>In my notes I use <strong>ID3</strong>. Asking <em>“What is the outlook?”</em> gives us three branches. We check humidity on sunny days and wind on rainy days. On overcast days, we play. This tree gets all 14 days right with just five leaves and depth 2.</p>
+<p>scikit-learn uses a <a href="https://scikit-learn.org/stable/modules/tree.html#tree-algorithms-id3-c4-5-c5-0-and-cart">binary tree</a>. Even with categorical features, every question has two answers. The best first question on Outlook is <em>“Is it overcast?”</em> The other branch pools Sunny and Rain, giving us 5 Yes and 5 No.&nbsp;Its entropy is exactly one bit.</p>
+<div id="tennis-splits">
+
 </div>
-</div>
-<p>Now we can see why the root changes. The best threshold on the Outlook codes gives us just 0.102 bits. Humidity beats it with 0.152 bits. Once we can isolate Overcast, Outlook wins with 0.226 bits.</p>
-<p>Here’s another way to see why accuracy can be misleading. Before asking any question, we could predict Yes every day and make five mistakes. After isolating the four overcast days we still make five mistakes! But we now have one group of days where there is no disagreement at all.</p>
-<p>These are <strong>training counts</strong>. If we remove the depth limit, all three trees fit all 14 days. This little dataset lets us inspect the questions a tree asks. It tells us very little about accuracy on a new day.</p>
-</section>
-<section id="what-about-a-random-forest" class="level2">
-<h2 class="anchored" data-anchor-id="what-about-a-random-forest">What about a random forest?</h2>
-<p>Let’s repeat the experiment with 100 trees, each allowed one question. This time I’ll use the integer codes as a NumPy array. We can tell the forest which columns are categorical by their indices.</p>
+<p>Both algorithms calculate information gain by subtracting the weighted entropy of the children from the entropy of the parent. The <strong>children are different</strong>.</p>
+<ul>
+<li><strong>Three branches in class</strong> give <span class="math inline">\(0.9403 - (5/14)(0.9710) - (4/14)(0) - (5/14)(0.9710) \approx 0.24675\)</span> bits. My slides show 0.246 using rounded intermediate values.</li>
+<li><strong>Two branches in scikit-learn</strong> give <span class="math inline">\(0.9403 - (4/14)(0) - (10/14)(1) \approx 0.2260\)</span> bits.</li>
+</ul>
+<p>Where did the remaining 0.02075 bits go? If we now split those ten days into Sunny and Rain, we recover exactly that much, <span class="math inline">\((10/14)(1-0.9710)\)</span>. But on those ten days, splitting on Humidity gives 0.2781 bits within the branch, compared with 0.0290 for separating Sunny from Rain. So the greedy tree asks about Humidity next.</p>
+<p>Let’s calculate the gain for each possible root feature. For the numeric inputs we take the best split among the indicators for that feature. The headings 6, 10 and 4 refer to the number of input columns in each fit.</p>
 <div id="tennis-09" class="cell" data-execution_count="5">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.ensemble <span class="im">import</span> RandomForestClassifier</span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>Z <span class="op">=</span> codes.to_numpy()</span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>days <span class="op">=</span> codes.loc[[<span class="st">"D1"</span>, <span class="st">"D3"</span>]].to_numpy()</span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> features <span class="kw">in</span> [<span class="va">None</span>, [<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>]]:</span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    forest <span class="op">=</span> RandomForestClassifier(</span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>        <span class="op">**</span>params, n_estimators<span class="op">=</span><span class="dv">100</span>, categorical_features<span class="op">=</span>features</span>
-<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>    ).fit(Z, y)</span>
-<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(features, forest.predict(days))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> math <span class="im">import</span> log2</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> entropy(labels):</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    p <span class="op">=</span> labels.value_counts(normalize<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">-</span><span class="bu">sum</span>(v <span class="op">*</span> log2(v) <span class="cf">for</span> v <span class="kw">in</span> p <span class="cf">if</span> v <span class="op">&gt;</span> <span class="dv">0</span>)</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> gain(groups):</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    after <span class="op">=</span> <span class="bu">sum</span>(<span class="bu">len</span>(g) <span class="op">*</span> entropy(g) <span class="cf">for</span> _, g <span class="kw">in</span> y.groupby(groups))</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> entropy(y) <span class="op">-</span> after <span class="op">/</span> <span class="bu">len</span>(y)</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> best_gain(data):</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>    stump <span class="op">=</span> DecisionTreeClassifier(</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>        <span class="op">**</span>params, max_depth<span class="op">=</span><span class="dv">1</span>, categorical_features<span class="op">=</span><span class="st">"from_dtype"</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>    ).fit(data, y)</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>    t <span class="op">=</span> stump.tree_</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>    n, nl, nr <span class="op">=</span> t.n_node_samples</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>    h, hl, hr <span class="op">=</span> t.impurity</span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> h <span class="op">-</span> (nl <span class="op">*</span> hl <span class="op">+</span> nr <span class="op">*</span> hr) <span class="op">/</span> n</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Feature    ID3     6     10      4"</span>)</span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> col <span class="kw">in</span> X:</span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>    a <span class="op">=</span> best_gain(six.<span class="bu">filter</span>(like<span class="op">=</span>col <span class="op">+</span> <span class="st">"_"</span>))</span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>    b <span class="op">=</span> best_gain(ten.<span class="bu">filter</span>(like<span class="op">=</span>col <span class="op">+</span> <span class="st">"_"</span>))</span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>    c <span class="op">=</span> best_gain(four[[col]])</span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>col<span class="sc">:8}</span><span class="ss"> </span><span class="sc">{</span>gain(X[col])<span class="sc">:.3f}</span><span class="ss">  </span><span class="sc">{</span>a<span class="sc">:.3f}</span><span class="ss">  </span><span class="sc">{</span>b<span class="sc">:.3f}</span><span class="ss">  </span><span class="sc">{</span>c<span class="sc">:.3f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>None ['Yes' 'Yes']
-[0, 1, 2, 3] ['No' 'Yes']</code></pre>
+<pre><code>Feature    ID3     6     10      4
+Outlook  0.247  0.102  0.226  0.226
+Temp     0.029  0.025  0.025  0.025
+Humidity 0.152  0.152  0.152  0.152
+Windy    0.048  0.048  0.048  0.048</code></pre>
 </div>
 </div>
-<p>With this seed, the first forest says Yes on both days. The second says No on D1 and Yes on D3. For a pandas DataFrame, <a href="https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.RandomForestClassifier.html">the forest</a> also accepts <code>categorical_features="from_dtype"</code>.</p>
-<p>One detail to keep in mind in 1.10 is the <a href="https://scikit-learn.org/stable/modules/generated/sklearn.tree.DecisionTreeClassifier.html#sklearn.tree.DecisionTreeClassifier">limit of 255 categories per feature</a>. For classification, the default best splitter supports categorical features with a binary target such as <code>Play</code>. Multiclass targets aren’t supported with this splitter and categorical inputs.</p>
+<p>For the six-column tree, the best Outlook indicator is Sunny, with a gain of 0.102 bits. <strong>Humidity wins</strong> with 0.152 bits. Keep the Overcast indicator, or use native categories, and <strong>Outlook wins</strong> with 0.226 bits.</p>
 </section>
-<section id="try-all-six-orderings" class="level2">
-<h2 class="anchored" data-anchor-id="try-all-six-orderings">Try all six orderings</h2>
-<p>What if we had just used the default alphabetical order? Overcast would have been 0, and we’d have missed this example altogether. Let’s try every assignment of codes 0, 1 and 2 to Sunny (S), Overcast (O) and Rain (R).</p>
+<section id="when-does-a-categorical-split-do-better" class="level2">
+<h2 class="anchored" data-anchor-id="when-does-a-categorical-split-do-better">When does a categorical split do better?</h2>
+<p>With three possible values, every binary partition is one value versus the other two. Full one-hot encoding can express all of them. To see what changes with four values, let’s make up a small example.</p>
+<p>Suppose we play when the wind is from the North or South and skip tennis when it is from the East or West. Can we learn this rule with <strong>one split</strong>?</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Direction</th>
+<th style="text-align: right;">North?</th>
+<th style="text-align: right;">South?</th>
+<th style="text-align: right;">West?</th>
+<th style="text-align: left;">Play</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">North</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">Yes</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">East</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">No</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">South</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">Yes</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">West</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: left;">No</td>
+</tr>
+</tbody>
+</table>
 <div id="tennis-11" class="cell" data-execution_count="6">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> itertools <span class="im">import</span> permutations</span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"0 1 2   Numeric   Categorical"</span>)</span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> labels <span class="kw">in</span> permutations(order):</span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    trial <span class="op">=</span> codes.copy()</span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    trial[<span class="st">"Outlook"</span>] <span class="op">=</span> X[<span class="st">"Outlook"</span>].cat.reorder_categories(labels).cat.codes</span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    a <span class="op">=</span> DecisionTreeClassifier(<span class="op">**</span>params).fit(trial, y)</span>
-<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    b <span class="op">=</span> DecisionTreeClassifier(</span>
-<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>        <span class="op">**</span>params, categorical_features<span class="op">=</span>[<span class="st">"Outlook"</span>]</span>
-<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>    ).fit(trial, y)</span>
-<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>    initials <span class="op">=</span> <span class="st">" "</span>.join(label[<span class="dv">0</span>] <span class="cf">for</span> label <span class="kw">in</span> labels)</span>
-<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>initials<span class="sc">}</span><span class="ss">   </span><span class="sc">{</span>root(a)<span class="sc">:8}</span><span class="ss">  </span><span class="sc">{</span>root(b)<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>wind <span class="op">=</span> pd.DataFrame({</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Direction"</span>: [<span class="st">"North"</span>, <span class="st">"East"</span>, <span class="st">"South"</span>, <span class="st">"West"</span>]</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>}).astype(<span class="st">"category"</span>)</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>play <span class="op">=</span> [<span class="st">"Yes"</span>, <span class="st">"No"</span>, <span class="st">"Yes"</span>, <span class="st">"No"</span>]</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> data <span class="kw">in</span> [pd.get_dummies(wind, drop_first<span class="op">=</span><span class="va">True</span>),</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>             pd.get_dummies(wind), wind]:</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    stump <span class="op">=</span> DecisionTreeClassifier(</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>        <span class="op">**</span>params, max_depth<span class="op">=</span><span class="dv">1</span>, categorical_features<span class="op">=</span><span class="st">"from_dtype"</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>    ).fit(data, play)</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"Inputs"</span>, data.shape[<span class="dv">1</span>], <span class="st">"  Score"</span>, stump.score(data, play))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>0 1 2   Numeric   Categorical
-S O R   Humidity  Outlook
-S R O   Outlook   Outlook
-O S R   Outlook   Outlook
-O R S   Outlook   Outlook
-R S O   Outlook   Outlook
-R O S   Humidity  Outlook</code></pre>
+<pre><code>Inputs 3   Score 0.75
+Inputs 4   Score 0.75
+Inputs 1   Score 1.0</code></pre>
 </div>
 </div>
-<p>The numeric tree picks Humidity in exactly two cases. Both times, Overcast is in the middle. The categorical tree picks Outlook all six times.</p>
-<p>I like this as a sanity check. D3 is still hot, humid and overcast. Why should renumbering the weather change whether we play tennis?</p>
+<p>A single indicator separates one direction from the other three. We get 3/4 right. The categorical tree asks <em>“Is the direction in {North, South}?”</em> and gets 4/4 right. Give the one-hot tree another split and it can also get all four right.</p>
+</section>
+<section id="and-random-forests" class="level2">
+<h2 class="anchored" data-anchor-id="and-random-forests">And random forests?</h2>
+<p>The same option works with <a href="https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.RandomForestClassifier.html">random forests</a>. On Play Tennis, I also fitted 100 trees per forest using each of the three input tables. All three forests got 14/14 on the training data.</p>
+<div id="tennis-13" class="cell" data-execution_count="7">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.ensemble <span class="im">import</span> RandomForestClassifier</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> data <span class="kw">in</span> [six, ten, four]:</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    forest <span class="op">=</span> RandomForestClassifier(</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>        n_estimators<span class="op">=</span><span class="dv">100</span>, categorical_features<span class="op">=</span><span class="st">"from_dtype"</span>, <span class="op">**</span>params</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    ).fit(data, y)</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>    correct <span class="op">=</span> (forest.predict(data) <span class="op">==</span> y).<span class="bu">sum</span>()</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"Inputs"</span>, data.shape[<span class="dv">1</span>], <span class="st">"  Correct"</span>, correct)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Inputs 6   Correct 14
+Inputs 10   Correct 14
+Inputs 4   Correct 14</code></pre>
+</div>
+</div>
+<p>On 1.10.0, I saw a feature-name warning during the categorical forest fit. The model still identified all four categorical columns.</p>
+<p>In 1.10, the <a href="https://scikit-learn.org/stable/modules/generated/sklearn.tree.DecisionTreeClassifier.html#sklearn.tree.DecisionTreeClassifier">default best splitter</a> supports categorical inputs for binary classification and single-output regression, with at most 255 categories per feature.</p>
+<p>For Play Tennis, the change I like is that I can now give scikit-learn the same four columns I put on the board. I no longer have to explain why two zeros mean Overcast. I do still have to explain why my tree has three branches at the root and scikit-learn’s has two!</p>
 
 
 </section>
@@ -698,142 +981,186 @@ main#quarto-document-content .math.display {display: block; overflow-x: auto}
     font-size: min(3.65vw, .82rem);
   }
 }
-#tennis-splits {
-  --rule: var(--border-strong, #bac1c7);
-  --play: var(--accent, #0066cc);
-  margin: 1.5rem 0;
+#tennis-inputs, #tennis-paths, #tennis-splits {
+  --rule: var(--border-strong);
+  container-type: inline-size;
   font-variant-numeric: tabular-nums;
   line-height: 1.35;
-  text-align: center;
+  margin: 1.3rem 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
-#tennis-splits .chooser, #tennis-splits .keys {
-  display: flex;
-  gap: .5rem;
-  justify-content: center;
-  align-items: center;
-  flex-wrap: wrap;
-  font-size: .9rem;
+#tennis-inputs .matrices {display:grid; grid-template-columns: 1fr 1fr; gap: 1.3rem}
+#tennis-inputs .matrices > div {min-width: 0}
+#tennis-inputs p {font: inherit; font-size: .95rem; margin: 0}
+#tennis-inputs table {margin:.5rem 0; font-size:.81rem; color:inherit}
+#tennis-inputs :is(th,td) {
+  white-space: nowrap;
+  padding:.34rem .24rem;
+  text-align:center !important;
+  vertical-align: middle;
+  letter-spacing: -.02em;
 }
-#tennis-splits .chooser {font-weight: 600}
-#tennis-splits .chooser span {margin-right: .4rem}
-#tennis-splits button {
-  appearance: none;
-  font: inherit;
-  color: inherit;
-  border: 1px solid var(--rule);
-  border-radius: 6px;
-  background: transparent;
-  width: 44px;
-  height: 42px;
-  cursor: pointer;
+#tennis-inputs tr > :first-child {font-weight:600; color:var(--muted)}
+#tennis-inputs tbody tr {cursor:pointer}
+#tennis-inputs tbody tr:hover > td {background:var(--surface-1)}
+#tennis-inputs tbody tr.selected > td {
+  background:var(--accent-soft); color:var(--accent);
+  font-weight:650; box-shadow:inset 0 1px var(--accent), inset 0 -1px var(--accent);
 }
-#tennis-splits button:hover {border-color: var(--play)}
-#tennis-splits button:active {transform: scale(.97)}
-#tennis-splits button[aria-pressed="true"] {
-  color: var(--bs-body-bg, white);
-  background: var(--play);
-  border-color: var(--play);
+#tennis-inputs .matrices > div:first-child :is(td,th):is(:nth-child(3),:nth-child(5),:nth-child(6)) {border-right:1px solid var(--rule)}
+#tennis-inputs .matrices > div:last-child :is(td,th):last-child {border-left:1px solid var(--rule); font-weight:600}
+#tennis-inputs details {font-size:.86rem; padding:.5rem 0; margin:0}
+#tennis-inputs summary {cursor:pointer; color:var(--accent); font-weight:600}
+#tennis-inputs details > div {max-width:100%; overflow-x:auto}
+#tennis-inputs details table {margin:.7rem 0}
+#tennis-inputs details th {padding-inline:.35rem}
+@container (max-width: 705px) {
+  #tennis-inputs .matrices {grid-template-columns: minmax(0, 1fr); gap:.9rem}
+  #tennis-inputs details th:not(:first-child) {writing-mode:vertical-rl; transform:rotate(180deg)}
+  #tennis-inputs details :is(th, td) {padding:.35rem .12rem; font-size:min(3.9cqw, .8rem)}
+  #tennis-inputs details table {table-layout:fixed}
+  #tennis-inputs details th:first-child {width:13%}
+  #tennis-inputs .matrices table {font-size:min(3.9cqw, .86rem)}
+  #tennis-inputs .matrices :is(th,td) {padding:.36rem .12rem}
 }
-#tennis-splits button:focus-visible {outline: 2px solid currentColor; outline-offset: 3px}
-#tennis-splits .order, #tennis-splits .pair, #tennis-splits .leaves {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+#tennis-paths {border-block:1px solid var(--rule); padding:.9rem 0}
+#tennis-paths .choose {display:flex; gap:.7rem; flex-wrap:wrap; align-items:center; font-size:.9rem}
+#tennis-paths label {font-weight:600}
+#tennis-paths select {
+  background:var(--surface-1); color:inherit; font:inherit; font-weight:600;
+  border:1px solid var(--rule); border-radius:6px; padding:.55rem .9rem; cursor:pointer;
 }
-#tennis-splits .order {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin: 1.1rem auto .8rem;
+#tennis-paths .steps {display:grid; grid-template-columns:7rem 1fr; gap:.7rem; font-size:.85rem; padding-top:1rem}
+#tennis-paths .steps span {display:inline-block}
+#tennis-paths .steps strong {color:var(--accent)}
+#tennis-paths .steps i {font-style:normal; margin:0 .3rem; color:var(--muted)}
+@container (max-width: 540px) {
+  #tennis-paths .steps {grid-template-columns:1fr; gap:.4rem}
+  #tennis-paths .steps b:not(:first-child) {margin-top:.45rem}
+  #tennis-paths .choose span {flex-basis:100%}
 }
-#tennis-splits .weather {position: relative; display: grid; justify-items: center; gap: 6px}
-#tennis-splits .weather + .weather {border-left: 1px dashed var(--rule)}
-#tennis-splits .weather svg {width: 44px; height: 44px; color: var(--play)}
-#tennis-splits .weather strong {font-size: 1.05rem; letter-spacing: -.02em}
-#tennis-splits .code {font: 600 .85rem ui-monospace, monospace; color: var(--muted)}
-#tennis-splits .marks {display: flex; gap: 4px; justify-content: center; padding: 3px 0}
-#tennis-splits i {display: inline-block; height: 10px; width: 10px; border-radius: 50%; background: var(--play)}
-#tennis-splits i.miss {background: transparent; border: 1.6px solid currentColor}
-#tennis-splits .keys {font-size: .82rem; gap: .4rem}
-#tennis-splits .keys i.miss {margin-left: .7rem}
-#tennis-splits .pair {margin: 1rem 0 0; border-block: 1px solid var(--rule)}
-#tennis-splits .stump {padding-block: 1.05rem; font-size: .86rem}
-#tennis-splits .stump + .stump {border-left: 1px solid var(--rule)}
-#tennis-splits .question {font-size: 1.05rem; letter-spacing: -.02em; font-weight: 650; padding: .3rem 0}
-#tennis-splits .fork {display:block; width: 100%; height: 24px; color: var(--rule)}
-#tennis-splits .leaf {font-size: .85rem; padding: .25rem 0 .65rem}
-#tennis-splits .leaf b {display: block; font-size: 1rem; color: var(--play)}
-#tennis-splits .score {font-size: .82rem; font-weight: 500}
-#tennis-splits .result {margin-top: .8rem; font-size: .9rem}
-@media (max-width: 660px) {
-  #tennis-splits .pair {grid-template-columns: minmax(0, 1fr)}
-  #tennis-splits .stump + .stump {border-left: 0; border-top: 1px solid var(--rule)}
-  #tennis-splits .weather strong {font-size: .9rem}
-  #tennis-splits .chooser span {margin: 0}
-  #tennis-splits .chooser {gap: .35rem; font-size: .83rem}
-  #tennis-splits .marks {gap: 3px}
-  #tennis-splits .stump {padding-block: .75rem}
+#tennis-splits {display:grid; grid-template-columns:1fr 1fr; border-block:1px solid var(--rule); text-align:center}
+#tennis-splits .model {padding:1rem 0; font-size:.86rem}
+#tennis-splits .model + .model {border-left:1px solid var(--rule)}
+#tennis-splits .question {font-size:1.06rem; font-weight:650; padding:.3rem 0}
+#tennis-splits svg {width:100%; height:24px; display:block; color:var(--rule)}
+#tennis-splits .branches {display:flex; padding-top:.25rem}
+#tennis-splits .branches > div {flex:1}
+#tennis-splits b {display:block; margin-top:.3rem; font-weight:500; font-size:.76rem}
+#tennis-splits strong {display:block; color:var(--accent); margin-top:1rem}
+@media(max-width:900px) {
+  #tennis-splits {grid-template-columns:1fr}
+  #tennis-splits .model + .model {border-left:0; border-top:1px solid var(--rule)}
 }
 </style>
+
+<template id="root-comparison">
+<div class="model">
+    <div>Class notes · ID3</div>
+    <div class="question">What is the outlook?</div>
+    <svg aria-hidden="true" viewbox="0 0 120 24" preserveaspectratio="none">
+      <path d="M60 0V24M20 24V9H100V24" stroke="currentColor" fill="none" stroke-width="1.6" vector-effect="non-scaling-stroke"></path>
+    </svg>
+    <div class="branches">
+      <div>Sunny<b>2 Yes, 3 No</b></div>
+      <div>Overcast<b>4 Yes, 0 No</b></div>
+      <div>Rain<b>3 Yes, 2 No</b></div>
+    </div>
+    <strong>Gain of 0.24675 bits</strong>
+  </div>
+  <div class="model">
+    <div>scikit-learn · Native categories</div>
+    <div class="question">Is it overcast?</div>
+    <svg aria-hidden="true" viewbox="0 0 120 24" preserveaspectratio="none">
+      <path d="M60 0V9M30 24V9H90V24" stroke="currentColor" fill="none" stroke-width="1.6" vector-effect="non-scaling-stroke"></path>
+    </svg>
+    <div class="branches">
+      <div>Sunny or Rain<b>5 Yes, 5 No</b></div>
+      <div>Overcast<b>4 Yes, 0 No</b></div>
+    </div>
+    <strong>Gain of 0.22600 bits</strong>
+  </div>
+
+</template>
 <script>
 (() => {
-  const figure = document.getElementById("tennis-splits");
-  if (!figure) return;
-  const cloud = '<path d="M12 32a8 8 0 0 1-1-16 12 12 0 0 1 23-1 8.5 8.5 0 0 1 1 17Z"/>';
-  const weather = {
-    Sunny: [2, 3, '<circle cx="24" cy="24" r="10"/><path d="M24 3v5m0 32v5M3 24h5m32 0h5M9 9l4 4m22 22 4 4M9 39l4-4m22-22 4-4"/>'],
-    Overcast: [4, 0, '<g transform="translate(0 4)">' + cloud + '</g>'],
-    Rain: [3, 2, cloud + '<path d="m16 37-2 5m11-5-2 5m11-5-2 5"/>']
-  };
-  const icon = (label, index) => {
-    const [yes, no, path] = weather[label];
-    return `<div class="weather">
-      <span class="code">${index}</span>
-      <svg aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">${path}</svg>
-      <strong>${label}</strong>
-      <span class="marks" role="img" aria-label="${yes} Yes and ${no} No">
-        ${'<i></i>'.repeat(yes)}${'<i class="miss"></i>'.repeat(no)}
-      </span>
-    </div>`;
-  };
-  // The two fitted partitions are shown with the No prediction on the left.
-  const stump = (label, outlook) => {
-    const [question, left, right, score] = outlook
-      ? ['Is it overcast?', 'Sunny or Rain', 'Overcast', '0.226 bits · 9/14 correct']
-      : ['Is humidity high?', 'High', 'Normal', '0.152 bits · 10/14 correct'];
-    return `<div class="stump">
-      <div>${label}</div><div class="question">${question}</div>
-      <svg class="fork" aria-hidden="true" viewBox="0 0 100 24" preserveAspectRatio="none">
-        <path d="M50 0V9M25 24V9H75V24" stroke="currentColor" fill="none" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
-      </svg>
-      <div class="leaves">
-        <div class="leaf">${left}<b>No</b></div>
-        <div class="leaf">${right}<b>Yes</b></div>
-      </div>
-      <div class="score">Gain ${score}</div>
-    </div>`;
-  };
-  figure.innerHTML = `<div class="chooser" role="group" aria-label="Choose a code for Overcast">
-    <span>Code for Overcast</span>
-    ${[0, 1, 2].map(n => `<button type="button" value="${n}">${n}</button>`).join('')}
-    </div>
-    <div class="order"></div>
-    <div class="keys"><i></i> Played <i class="miss"></i> Did not play</div>
-    <div class="pair"></div>
-    <div class="result" aria-live="polite"></div>`;
-  const buttons = figure.querySelectorAll("button");
-  function show(code) {
-    const labels = ["Sunny", "Rain"];
-    labels.splice(code, 0, "Overcast");
-    buttons.forEach(b => b.setAttribute("aria-pressed", String(+b.value === code)));
-    figure.querySelector(".order").innerHTML = labels.map(icon).join("");
-    figure.querySelector(".pair").innerHTML =
-      stump("Numeric codes", code !== 1) + stump("Categorical Outlook", true);
-    figure.querySelector(".result").textContent = code === 1
-      ? "No single threshold isolates Overcast. Only the categorical tree separates D1 and D3."
-      : `A threshold of ${code === 0 ? "0.5" : "1.5"} isolates Overcast. Both trees separate D1 and D3.`;
+  const roots = document.querySelector("#tennis-splits");
+  if (roots) roots.append(document.querySelector("#root-comparison").content.cloneNode(true));
+  const input = document.querySelector("#tennis-inputs");
+  const paths = document.querySelector("#tennis-paths");
+  if (!input || !paths) return;
+  // Recorded from decision_path on the 14 rows, in the order used in fits.
+  const fitted = {"paths":[[["Normal = 0","Sunny = 1"],["Normal = 0","Sunny = 1"],["Normal = 0","Sunny = 0","Weak = 1"],["Normal = 0","Sunny = 0","Weak = 1"],["Normal = 1","Rain = 1","Weak = 1"],["Normal = 1","Rain = 1","Weak = 0"],["Normal = 1","Rain = 0"],["Normal = 0","Sunny = 1"],["Normal = 1","Rain = 0"],["Normal = 1","Rain = 1","Weak = 1"],["Normal = 1","Rain = 0"],["Normal = 0","Sunny = 0","Weak = 0","Rain = 0"],["Normal = 1","Rain = 0"],["Normal = 0","Sunny = 0","Weak = 0","Rain = 1"]],[["Overcast = 0","Normal = 0","Rain = 0"],["Overcast = 0","Normal = 0","Rain = 0"],["Overcast = 1"],["Overcast = 0","Normal = 0","Rain = 1","Strong = 0"],["Overcast = 0","Normal = 1","Weak = 1"],["Overcast = 0","Normal = 1","Weak = 0","Cool = 1"],["Overcast = 1"],["Overcast = 0","Normal = 0","Rain = 0"],["Overcast = 0","Normal = 1","Weak = 1"],["Overcast = 0","Normal = 1","Weak = 1"],["Overcast = 0","Normal = 1","Weak = 0","Cool = 0"],["Overcast = 1"],["Overcast = 1"],["Overcast = 0","Normal = 0","Rain = 1","Strong = 1"]],[["Outlook ∈ {Sunny, Rain}","Humidity = High","Outlook = Sunny"],["Outlook ∈ {Sunny, Rain}","Humidity = High","Outlook = Sunny"],["Outlook = Overcast"],["Outlook ∈ {Sunny, Rain}","Humidity = High","Outlook = Rain","Windy = Weak"],["Outlook ∈ {Sunny, Rain}","Humidity = Normal","Windy = Weak"],["Outlook ∈ {Sunny, Rain}","Humidity = Normal","Windy = Strong","Temp = Cool"],["Outlook = Overcast"],["Outlook ∈ {Sunny, Rain}","Humidity = High","Outlook = Sunny"],["Outlook ∈ {Sunny, Rain}","Humidity = Normal","Windy = Weak"],["Outlook ∈ {Sunny, Rain}","Humidity = Normal","Windy = Weak"],["Outlook ∈ {Sunny, Rain}","Humidity = Normal","Windy = Strong","Temp = Mild"],["Outlook = Overcast"],["Outlook = Overcast"],["Outlook ∈ {Sunny, Rain}","Humidity = High","Outlook = Rain","Windy = Strong"]]],"predictions":[["No","No","Yes","Yes","Yes","No","Yes","No","Yes","Yes","Yes","Yes","Yes","No"],["No","No","Yes","Yes","Yes","No","Yes","No","Yes","Yes","Yes","Yes","Yes","No"],["No","No","Yes","Yes","Yes","No","Yes","No","Yes","Yes","Yes","Yes","Yes","No"]],"full":{"headers":["Overcast","Rain","Sunny","Cool","Hot","Mild","High","Normal","Strong","Weak"],"data":[[0,0,1,0,1,0,1,0,0,1],[0,0,1,0,1,0,1,0,1,0],[1,0,0,0,1,0,1,0,0,1],[0,1,0,0,0,1,1,0,0,1],[0,1,0,1,0,0,0,1,0,1],[0,1,0,1,0,0,0,1,1,0],[1,0,0,1,0,0,0,1,1,0],[0,0,1,0,0,1,1,0,0,1],[0,0,1,1,0,0,0,1,0,1],[0,1,0,0,0,1,0,1,0,1],[0,0,1,0,0,1,0,1,1,0],[1,0,0,0,0,1,1,0,1,0],[1,0,0,0,1,0,0,1,0,1],[0,1,0,0,0,1,1,0,1,0]]}};
+  const matrices = document.createElement("div");
+  matrices.className = "matrices";
+  const tables = [...input.parentElement.querySelectorAll("table")].slice(0,2);
+  if (tables.length !== 2 || tables.some(t => t.rows.length !== 15)) return;
+  for (const table of tables) {
+    const pane = document.createElement("div");
+    const label = table.previousElementSibling;
+    table.setAttribute("aria-label", label.textContent);
+    pane.append(label, table);
+    matrices.append(pane);
   }
-  buttons.forEach(b => b.addEventListener("click", () => show(+b.value)));
-  const self = document.querySelector('main a[href$="#tennis-splits"]');
-  if (self) self.replaceWith(self.textContent);
-  show(1);
+  input.append(matrices);
+  const hint = document.createElement("div");
+  hint.textContent = "Select a day in either table to highlight the same row in both.";
+  hint.style.cssText = "font-size:.82rem; margin-bottom:.4rem";
+  input.prepend(hint);
+  const details = document.createElement("details");
+  const row = (cells, tag) => "<tr>" + cells.map(s => `<${tag}>${s}</${tag}>`).join("") + "</tr>";
+  const summary = document.createElement("summary");
+  summary.textContent = "Show all 10 one-hot columns";
+  const scroll = document.createElement("div");
+  scroll.tabIndex = 0;
+  const full = document.createElement("table");
+  full.className = "table";
+  full.setAttribute("aria-label", "Full one-hot encoding");
+  full.createTHead().innerHTML = row(["Day", ...fitted.full.headers], "th");
+  full.createTBody().innerHTML = fitted.full.data.map((v, i) => row(["D"+(i+1), ...v], "td")).join("");
+  scroll.append(full);
+  details.append(summary, scroll);
+  input.append(details);
+  tables.push(full);
+  details.addEventListener('toggle', () => { summary.textContent = details.open ? 'Hide the 10 one-hot columns' : 'Show all 10 one-hot columns'; });
+
+  paths.innerHTML = `<div class="choose"><label for="tennis-day">Trace a day</label>
+    <select id="tennis-day"></select><span></span></div>
+    <div class="steps" aria-live="polite"></div>`;
+  const select = paths.querySelector("select");
+  const days = [...tables[1].tBodies[0].rows].map(r => [...r.cells].map(c => c.textContent.trim()));
+  days.forEach(([day], i) => select.add(new Option(day, i)));
+  const labels = ["6 indicators", "10 indicators", "4 features"];
+  function trace(i) {
+    select.value = String(i);
+    for (const table of tables) {
+      [...table.tBodies[0].rows].forEach((r, j) => r.classList.toggle("selected", i === j));
+    }
+    const day = days[i];
+    paths.querySelector(".choose span").textContent = day.slice(1,5).join(" · ");
+    const steps = paths.querySelector(".steps");
+    steps.replaceChildren();
+    fitted.paths.forEach((tree, j) => {
+      const name = document.createElement("b");
+      name.textContent = labels[j];
+      const trail = document.createElement("div");
+      for (const test of tree[i]) {
+        const item = document.createElement("span");
+        item.textContent = test;
+        const arrow = document.createElement("i");
+        arrow.textContent = " → ";
+        item.append(arrow);
+        trail.append(item);
+      }
+      const prediction = document.createElement("strong");
+      prediction.textContent = fitted.predictions[j][i];
+      trail.append(prediction);
+      steps.append(name, trail);
+    });
+  }
+  tables.forEach(t => [...t.tBodies[0].rows].forEach((r,i) => r.addEventListener("click", () => trace(i))));
+  select.addEventListener("change", () => trace(+select.value));
+  trace(2);
 })();
 </script>
 <script id="quarto-html-after-body" type="application/javascript">
