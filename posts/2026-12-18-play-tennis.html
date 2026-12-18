@@ -406,6 +406,7 @@ window.Quarto = {
   <ul>
   <li><a href="#what-goes-into-fit" id="toc-what-goes-into-fit" class="nav-link active" data-scroll-target="#what-goes-into-fit">What goes into fit?</a></li>
   <li><a href="#three-fits-on-the-same-data" id="toc-three-fits-on-the-same-data" class="nav-link" data-scroll-target="#three-fits-on-the-same-data">Three fits on the same data</a></li>
+  <li><a href="#what-does-the-tree-ask" id="toc-what-does-the-tree-ask" class="nav-link" data-scroll-target="#what-does-the-tree-ask">What does the tree ask?</a></li>
   <li><a href="#do-we-get-the-same-information-gain-as-in-class" id="toc-do-we-get-the-same-information-gain-as-in-class" class="nav-link" data-scroll-target="#do-we-get-the-same-information-gain-as-in-class">Do we get the same information gain as in class?</a></li>
   <li><a href="#when-does-a-categorical-split-do-better" id="toc-when-does-a-categorical-split-do-better" class="nav-link" data-scroll-target="#when-does-a-categorical-split-do-better">When does a categorical split do better?</a></li>
   <li><a href="#and-random-forests" id="toc-and-random-forests" class="nav-link" data-scroll-target="#and-random-forests">And random forests?</a></li>
@@ -422,7 +423,7 @@ window.Quarto = {
 
 <p>When I <a href="https://github.com/nipunbatra/ml-teaching/blob/master/supervised/slides/decision-trees.pdf">teach decision trees</a>, I start with a small table. We have the weather for 14 days and we know whether we played tennis on each day.</p>
 <p>Take day D3. It was <strong>Overcast, Hot, High humidity, Weak wind</strong>. We played.</p>
-<p>On the board, I can ask <em>“Is it overcast?”</em> In my Python code, the same day might look like <code>[0, 0, 1, 0, 0, 1]</code>. Where did Overcast go?</p>
+<p>On the board, I can ask <em>“Is it overcast?”</em> In Python, I would first expand <code>Outlook</code> into three columns and give the decision tree a 0 or a 1 in each. Does the tree ask the same question?</p>
 <p><a href="https://scikit-learn.org/stable/auto_examples/release_highlights/plot_release_highlights_1_10_0.html#native-categorical-support-in-decision-trees-and-random-forests">scikit-learn 1.10</a> lets us pass categorical features directly to decision trees and random forests. I tried this on the same 14 days. <strong>All three fully grown trees got 14/14 training examples right.</strong> What changed was how the trees arrived at their answers.</p>
 <section id="what-goes-into-fit" class="level2">
 <h2 class="anchored" data-anchor-id="what-goes-into-fit">What goes into fit?</h2>
@@ -430,305 +431,872 @@ window.Quarto = {
 <div id="tennis-inputs">
 
 </div>
-<p><strong>Numeric input · 6 columns</strong></p>
-<table class="caption-top table">
+<p><strong>Numeric input · 10 columns</strong></p>
+<table class="table" data-quarto-disable-processing="true">
 <thead>
-<tr class="header">
-<th style="text-align: left;">Day</th>
-<th style="text-align: right;">Rain</th>
-<th style="text-align: right;">Sunny</th>
-<th style="text-align: right;">Hot</th>
-<th style="text-align: right;">Mild</th>
-<th style="text-align: right;">Normal</th>
-<th style="text-align: right;">Weak</th>
+<tr>
+<th rowspan="2" scope="col">
+Day
+</th>
+<th scope="colgroup" colspan="3">
+Outlook
+</th>
+<th scope="colgroup" colspan="3">
+Temp
+</th>
+<th scope="colgroup" colspan="2">
+Humidity
+</th>
+<th scope="colgroup" colspan="2">
+Windy
+</th>
+</tr>
+<tr>
+<th scope="col">
+Overcast
+</th>
+<th scope="col">
+Rain
+</th>
+<th scope="col">
+Sunny
+</th>
+<th scope="col">
+Cool
+</th>
+<th scope="col">
+Hot
+</th>
+<th scope="col">
+Mild
+</th>
+<th scope="col">
+High
+</th>
+<th scope="col">
+Normal
+</th>
+<th scope="col">
+Strong
+</th>
+<th scope="col">
+Weak
+</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
-<td style="text-align: left;">D1</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">1</td>
+<tr>
+<td>
+D1
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+1
+</td>
+<td>
+0
+</td>
+<td>
+1
+</td>
+<td>
+0
+</td>
+<td>
+1
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+1
+</td>
 </tr>
-<tr class="even">
-<td style="text-align: left;">D2</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0</td>
+<tr>
+<td>
+D2
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+1
+</td>
+<td>
+0
+</td>
+<td>
+1
+</td>
+<td>
+0
+</td>
+<td>
+1
+</td>
+<td>
+0
+</td>
+<td>
+1
+</td>
+<td>
+0
+</td>
 </tr>
-<tr class="odd">
-<td style="text-align: left;">D3</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">1</td>
+<tr>
+<td>
+D3
+</td>
+<td>
+1
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+1
+</td>
+<td>
+0
+</td>
+<td>
+1
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+1
+</td>
 </tr>
-<tr class="even">
-<td style="text-align: left;">D4</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">1</td>
+<tr>
+<td>
+D4
+</td>
+<td>
+0
+</td>
+<td>
+1
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+1
+</td>
+<td>
+1
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+1
+</td>
 </tr>
-<tr class="odd">
-<td style="text-align: left;">D5</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">1</td>
+<tr>
+<td>
+D5
+</td>
+<td>
+0
+</td>
+<td>
+1
+</td>
+<td>
+0
+</td>
+<td>
+1
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+1
+</td>
+<td>
+0
+</td>
+<td>
+1
+</td>
 </tr>
-<tr class="even">
-<td style="text-align: left;">D6</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">0</td>
+<tr>
+<td>
+D6
+</td>
+<td>
+0
+</td>
+<td>
+1
+</td>
+<td>
+0
+</td>
+<td>
+1
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+1
+</td>
+<td>
+1
+</td>
+<td>
+0
+</td>
 </tr>
-<tr class="odd">
-<td style="text-align: left;">D7</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">0</td>
+<tr>
+<td>
+D7
+</td>
+<td>
+1
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+1
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+1
+</td>
+<td>
+1
+</td>
+<td>
+0
+</td>
 </tr>
-<tr class="even">
-<td style="text-align: left;">D8</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">1</td>
+<tr>
+<td>
+D8
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+1
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+1
+</td>
+<td>
+1
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+1
+</td>
 </tr>
-<tr class="odd">
-<td style="text-align: left;">D9</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">1</td>
+<tr>
+<td>
+D9
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+1
+</td>
+<td>
+1
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+1
+</td>
+<td>
+0
+</td>
+<td>
+1
+</td>
 </tr>
-<tr class="even">
-<td style="text-align: left;">D10</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">1</td>
+<tr>
+<td>
+D10
+</td>
+<td>
+0
+</td>
+<td>
+1
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+1
+</td>
+<td>
+0
+</td>
+<td>
+1
+</td>
+<td>
+0
+</td>
+<td>
+1
+</td>
 </tr>
-<tr class="odd">
-<td style="text-align: left;">D11</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">0</td>
+<tr>
+<td>
+D11
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+1
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+1
+</td>
+<td>
+0
+</td>
+<td>
+1
+</td>
+<td>
+1
+</td>
+<td>
+0
+</td>
 </tr>
-<tr class="even">
-<td style="text-align: left;">D12</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0</td>
+<tr>
+<td>
+D12
+</td>
+<td>
+1
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+1
+</td>
+<td>
+1
+</td>
+<td>
+0
+</td>
+<td>
+1
+</td>
+<td>
+0
+</td>
 </tr>
-<tr class="odd">
-<td style="text-align: left;">D13</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">1</td>
+<tr>
+<td>
+D13
+</td>
+<td>
+1
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+1
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+1
+</td>
+<td>
+0
+</td>
+<td>
+1
+</td>
 </tr>
-<tr class="even">
-<td style="text-align: left;">D14</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0</td>
+<tr>
+<td>
+D14
+</td>
+<td>
+0
+</td>
+<td>
+1
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+0
+</td>
+<td>
+1
+</td>
+<td>
+1
+</td>
+<td>
+0
+</td>
+<td>
+1
+</td>
+<td>
+0
+</td>
 </tr>
 </tbody>
 </table>
 <p><strong>Categorical input · 4 columns</strong></p>
-<table class="caption-top table">
+<table class="table" data-quarto-disable-processing="true">
 <thead>
-<tr class="header">
-<th style="text-align: left;">Day</th>
-<th style="text-align: right;">Outlook</th>
-<th style="text-align: right;">Temp</th>
-<th style="text-align: right;">Humidity</th>
-<th style="text-align: right;">Windy</th>
-<th style="text-align: right;">Play</th>
+<tr>
+<th rowspan="2" scope="col">
+Day
+</th>
+<th scope="colgroup" colspan="4">
+Weather
+</th>
+<th scope="colgroup" colspan="1">
+Target
+</th>
+</tr>
+<tr>
+<th scope="col">
+Outlook
+</th>
+<th scope="col">
+Temp
+</th>
+<th scope="col">
+Humidity
+</th>
+<th scope="col">
+Windy
+</th>
+<th scope="col">
+Play
+</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
-<td style="text-align: left;">D1</td>
-<td style="text-align: right;">Sunny</td>
-<td style="text-align: right;">Hot</td>
-<td style="text-align: right;">High</td>
-<td style="text-align: right;">Weak</td>
-<td style="text-align: right;">No</td>
+<tr>
+<td>
+D1
+</td>
+<td>
+Sunny
+</td>
+<td>
+Hot
+</td>
+<td>
+High
+</td>
+<td>
+Weak
+</td>
+<td>
+No
+</td>
 </tr>
-<tr class="even">
-<td style="text-align: left;">D2</td>
-<td style="text-align: right;">Sunny</td>
-<td style="text-align: right;">Hot</td>
-<td style="text-align: right;">High</td>
-<td style="text-align: right;">Strong</td>
-<td style="text-align: right;">No</td>
+<tr>
+<td>
+D2
+</td>
+<td>
+Sunny
+</td>
+<td>
+Hot
+</td>
+<td>
+High
+</td>
+<td>
+Strong
+</td>
+<td>
+No
+</td>
 </tr>
-<tr class="odd">
-<td style="text-align: left;">D3</td>
-<td style="text-align: right;">Overcast</td>
-<td style="text-align: right;">Hot</td>
-<td style="text-align: right;">High</td>
-<td style="text-align: right;">Weak</td>
-<td style="text-align: right;">Yes</td>
+<tr>
+<td>
+D3
+</td>
+<td>
+Overcast
+</td>
+<td>
+Hot
+</td>
+<td>
+High
+</td>
+<td>
+Weak
+</td>
+<td>
+Yes
+</td>
 </tr>
-<tr class="even">
-<td style="text-align: left;">D4</td>
-<td style="text-align: right;">Rain</td>
-<td style="text-align: right;">Mild</td>
-<td style="text-align: right;">High</td>
-<td style="text-align: right;">Weak</td>
-<td style="text-align: right;">Yes</td>
+<tr>
+<td>
+D4
+</td>
+<td>
+Rain
+</td>
+<td>
+Mild
+</td>
+<td>
+High
+</td>
+<td>
+Weak
+</td>
+<td>
+Yes
+</td>
 </tr>
-<tr class="odd">
-<td style="text-align: left;">D5</td>
-<td style="text-align: right;">Rain</td>
-<td style="text-align: right;">Cool</td>
-<td style="text-align: right;">Normal</td>
-<td style="text-align: right;">Weak</td>
-<td style="text-align: right;">Yes</td>
+<tr>
+<td>
+D5
+</td>
+<td>
+Rain
+</td>
+<td>
+Cool
+</td>
+<td>
+Normal
+</td>
+<td>
+Weak
+</td>
+<td>
+Yes
+</td>
 </tr>
-<tr class="even">
-<td style="text-align: left;">D6</td>
-<td style="text-align: right;">Rain</td>
-<td style="text-align: right;">Cool</td>
-<td style="text-align: right;">Normal</td>
-<td style="text-align: right;">Strong</td>
-<td style="text-align: right;">No</td>
+<tr>
+<td>
+D6
+</td>
+<td>
+Rain
+</td>
+<td>
+Cool
+</td>
+<td>
+Normal
+</td>
+<td>
+Strong
+</td>
+<td>
+No
+</td>
 </tr>
-<tr class="odd">
-<td style="text-align: left;">D7</td>
-<td style="text-align: right;">Overcast</td>
-<td style="text-align: right;">Cool</td>
-<td style="text-align: right;">Normal</td>
-<td style="text-align: right;">Strong</td>
-<td style="text-align: right;">Yes</td>
+<tr>
+<td>
+D7
+</td>
+<td>
+Overcast
+</td>
+<td>
+Cool
+</td>
+<td>
+Normal
+</td>
+<td>
+Strong
+</td>
+<td>
+Yes
+</td>
 </tr>
-<tr class="even">
-<td style="text-align: left;">D8</td>
-<td style="text-align: right;">Sunny</td>
-<td style="text-align: right;">Mild</td>
-<td style="text-align: right;">High</td>
-<td style="text-align: right;">Weak</td>
-<td style="text-align: right;">No</td>
+<tr>
+<td>
+D8
+</td>
+<td>
+Sunny
+</td>
+<td>
+Mild
+</td>
+<td>
+High
+</td>
+<td>
+Weak
+</td>
+<td>
+No
+</td>
 </tr>
-<tr class="odd">
-<td style="text-align: left;">D9</td>
-<td style="text-align: right;">Sunny</td>
-<td style="text-align: right;">Cool</td>
-<td style="text-align: right;">Normal</td>
-<td style="text-align: right;">Weak</td>
-<td style="text-align: right;">Yes</td>
+<tr>
+<td>
+D9
+</td>
+<td>
+Sunny
+</td>
+<td>
+Cool
+</td>
+<td>
+Normal
+</td>
+<td>
+Weak
+</td>
+<td>
+Yes
+</td>
 </tr>
-<tr class="even">
-<td style="text-align: left;">D10</td>
-<td style="text-align: right;">Rain</td>
-<td style="text-align: right;">Mild</td>
-<td style="text-align: right;">Normal</td>
-<td style="text-align: right;">Weak</td>
-<td style="text-align: right;">Yes</td>
+<tr>
+<td>
+D10
+</td>
+<td>
+Rain
+</td>
+<td>
+Mild
+</td>
+<td>
+Normal
+</td>
+<td>
+Weak
+</td>
+<td>
+Yes
+</td>
 </tr>
-<tr class="odd">
-<td style="text-align: left;">D11</td>
-<td style="text-align: right;">Sunny</td>
-<td style="text-align: right;">Mild</td>
-<td style="text-align: right;">Normal</td>
-<td style="text-align: right;">Strong</td>
-<td style="text-align: right;">Yes</td>
+<tr>
+<td>
+D11
+</td>
+<td>
+Sunny
+</td>
+<td>
+Mild
+</td>
+<td>
+Normal
+</td>
+<td>
+Strong
+</td>
+<td>
+Yes
+</td>
 </tr>
-<tr class="even">
-<td style="text-align: left;">D12</td>
-<td style="text-align: right;">Overcast</td>
-<td style="text-align: right;">Mild</td>
-<td style="text-align: right;">High</td>
-<td style="text-align: right;">Strong</td>
-<td style="text-align: right;">Yes</td>
+<tr>
+<td>
+D12
+</td>
+<td>
+Overcast
+</td>
+<td>
+Mild
+</td>
+<td>
+High
+</td>
+<td>
+Strong
+</td>
+<td>
+Yes
+</td>
 </tr>
-<tr class="odd">
-<td style="text-align: left;">D13</td>
-<td style="text-align: right;">Overcast</td>
-<td style="text-align: right;">Hot</td>
-<td style="text-align: right;">Normal</td>
-<td style="text-align: right;">Weak</td>
-<td style="text-align: right;">Yes</td>
+<tr>
+<td>
+D13
+</td>
+<td>
+Overcast
+</td>
+<td>
+Hot
+</td>
+<td>
+Normal
+</td>
+<td>
+Weak
+</td>
+<td>
+Yes
+</td>
 </tr>
-<tr class="even">
-<td style="text-align: left;">D14</td>
-<td style="text-align: right;">Rain</td>
-<td style="text-align: right;">Mild</td>
-<td style="text-align: right;">High</td>
-<td style="text-align: right;">Strong</td>
-<td style="text-align: right;">No</td>
+<tr>
+<td>
+D14
+</td>
+<td>
+Rain
+</td>
+<td>
+Mild
+</td>
+<td>
+High
+</td>
+<td>
+Strong
+</td>
+<td>
+No
+</td>
 </tr>
 </tbody>
 </table>
-<p>Look at the first two bits for D3. They answer <em>“Is it raining?”</em> and <em>“Is it sunny?”</em> Both answers are No.&nbsp;Since we have only three possibilities, we know it was overcast.</p>
-<p>With <span class="math inline">\(k\)</span> categories, we can use <span class="math inline">\(k-1\)</span> indicators and let all zeros stand for the omitted category. The columns in the first table are short for <code>Outlook_Rain</code>, <code>Outlook_Sunny</code>, <code>Temp_Hot</code>, <code>Temp_Mild</code>, <code>Humidity_Normal</code> and <code>Windy_Weak</code>. We omitted Overcast, Cool, High and Strong, respectively, from the four features. That gives us <span class="math inline">\(2+2+1+1=6\)</span> input columns.</p>
-<p><a href="https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.OneHotEncoder.html">Dropping a column</a> is optional for a decision tree. The usual reason to drop one is to avoid perfect collinearity in a linear model with an intercept. If we keep all the indicators, we get <span class="math inline">\(3+3+2+2=10\)</span> columns. Consider just <code>Outlook</code>.</p>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th style="text-align: left;">Outlook</th>
-<th style="text-align: center;">Rain, Sunny</th>
-<th style="text-align: center;">Overcast, Rain, Sunny</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;">Sunny</td>
-<td style="text-align: center;">0 1</td>
-<td style="text-align: center;">0 0 1</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">Overcast</td>
-<td style="text-align: center;"><strong>0 0</strong></td>
-<td style="text-align: center;"><strong>1 0 0</strong></td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">Rain</td>
-<td style="text-align: center;">1 0</td>
-<td style="text-align: center;">0 1 0</td>
-</tr>
-</tbody>
-</table>
-<p>We can recover Overcast from either representation. But <strong>can the tree recognise it in one question?</strong></p>
+<p>Read D3 across the numeric table. <strong>Outlook</strong> expands to <code>1 0 0</code> (Overcast, Rain, Sunny), <strong>Temp</strong> to <code>0 1 0</code> (Cool, Hot, Mild), <strong>Humidity</strong> to <code>1 0</code> (High, Normal) and <strong>Windy</strong> to <code>0 1</code> (Strong, Weak). Each group has exactly one 1. This is one-hot encoding.</p>
+<p>So we give the tree <span class="math inline">\(3+3+2+2=10\)</span> numeric columns. In the categorical table, D3 still reads Overcast, Hot, High, Weak. We give the tree just <strong>four columns</strong>.</p>
+<p>What about using <span class="math inline">\(k-1\)</span> columns for a feature with <span class="math inline">\(k\)</span> categories? We can <a href="https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.OneHotEncoder.html">drop the first indicator</a> in each group. Try this in the table. The omitted categories are Overcast, Cool, High and Strong. That leaves <span class="math inline">\(2+2+1+1=6\)</span> columns.</p>
+<p>Look at D3 again. Now <code>Outlook</code> is <code>0 0</code>. It isn’t Rain and it isn’t Sunny, so it must be Overcast. We haven’t lost any information. But <strong>can a decision tree still recognise Overcast in a single split?</strong></p>
+<p>Dropping one indicator avoids perfect collinearity in an unregularised linear model with an intercept. A decision tree doesn’t require it. Let’s try both.</p>
 </section>
 <section id="three-fits-on-the-same-data" class="level2">
 <h2 class="anchored" data-anchor-id="three-fits-on-the-same-data">Three fits on the same data</h2>
@@ -751,11 +1319,11 @@ window.Quarto = {
 </div>
 <p>First, I’ll convert the categories to indicators myself. Giving Sunny, Overcast and Rain the numbers 0, 1 and 2 would impose an arbitrary order. A threshold on those numbers could never isolate the middle value in one split. With <code>drop_first=True</code>, pandas drops the alphabetically first value of each feature here.</p>
 <div id="tennis-03" class="cell" data-execution_count="2">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>six <span class="op">=</span> pd.get_dummies(X, drop_first<span class="op">=</span><span class="va">True</span>, dtype<span class="op">=</span><span class="bu">int</span>)</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>ten <span class="op">=</span> pd.get_dummies(X, dtype<span class="op">=</span><span class="bu">int</span>)</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>ten <span class="op">=</span> pd.get_dummies(X, dtype<span class="op">=</span><span class="bu">int</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>six <span class="op">=</span> pd.get_dummies(X, drop_first<span class="op">=</span><span class="va">True</span>, dtype<span class="op">=</span><span class="bu">int</span>)</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>reduced <span class="op">=</span> DecisionTreeClassifier(<span class="op">**</span>params).fit(six, y)</span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>one_hot <span class="op">=</span> DecisionTreeClassifier(<span class="op">**</span>params).fit(ten, y)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>one_hot <span class="op">=</span> DecisionTreeClassifier(<span class="op">**</span>params).fit(ten, y)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>reduced <span class="op">=</span> DecisionTreeClassifier(<span class="op">**</span>params).fit(six, y)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Now let’s keep the original four columns. I need to tell pandas that these are categories. The values in the table stay exactly the same.</p>
 <div id="tennis-05" class="cell" data-execution_count="3">
@@ -766,7 +1334,7 @@ window.Quarto = {
 </div>
 <p>The <code>"from_dtype"</code> option looks for categorical dtypes. Ordinary string columns from <code>read_csv</code> won’t be detected automatically. If we also had a numerical feature such as rainfall in mm, I’d leave that column numeric.</p>
 <div id="tennis-07" class="cell" data-execution_count="4">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>fits <span class="op">=</span> [(reduced, six), (one_hot, ten), (native, four)]</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>fits <span class="op">=</span> [(one_hot, ten), (native, four), (reduced, six)]</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Cols  Depth  Leaves  Correct"</span>)</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> tree, data <span class="kw">in</span> fits:</span>
 <span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> data.shape[<span class="dv">1</span>]</span>
@@ -776,17 +1344,27 @@ window.Quarto = {
 <span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>n<span class="sc">:4}</span><span class="ss">  </span><span class="sc">{</span>d<span class="sc">:5}</span><span class="ss">  </span><span class="sc">{</span>leaves<span class="sc">:6}</span><span class="ss">  </span><span class="sc">{</span>right<span class="sc">:2}</span><span class="ss">/14"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Cols  Depth  Leaves  Correct
-   6      4       7  14/14
   10      4       7  14/14
-   4      4       7  14/14</code></pre>
+   4      4       7  14/14
+   6      4       7  14/14</code></pre>
 </div>
 </div>
-<p>All three trees have depth 4, seven leaves and <strong>100% training accuracy</strong>. This doesn’t tell us which will predict a new day better. Let’s trace a single prediction.</p>
+<p>All three trees have depth 4, seven leaves and <strong>100% training accuracy</strong>. This doesn’t tell us which will predict a new day better.</p>
+</section>
+<section id="what-does-the-tree-ask" class="level2">
+<h2 class="anchored" data-anchor-id="what-does-the-tree-ask">What does the tree ask?</h2>
+<p>Here are the actual first splits for the ten-column and four-column trees. Follow D3 through each.</p>
+<div id="tennis-tests">
+
+</div>
+<p>The <strong>numeric tree</strong> treats <code>Outlook_Overcast</code> as a number. Its only values are 0 and 1, so a threshold of 0.5 separates them. D3 has a 1 and goes to the right.</p>
+<p>The <strong>categorical tree</strong> can send an entire set of categories to a child. D3 isn’t Sunny or Rain, so it also goes to the right. Both trees put the same four overcast days in a pure Yes leaf.</p>
+<p>Let’s trace the decisions for any of the 14 days. Each path below shows the conditions satisfied by that row.</p>
 <div id="tennis-paths">
 
 </div>
-<p>For D3, the six-column tree checks three indicators in succession. Is the humidity Normal? No.&nbsp;Is it Sunny? No.&nbsp;Is the wind Weak? Yes. It predicts Yes. The ten-column tree tests <code>Outlook_Overcast</code> and is done. The native tree asks the same question directly on <code>Outlook</code>.</p>
-<p>The six-column tree had enough information to identify Overcast. To do so using only the Outlook indicators, it would have had to test <strong>both</strong> Rain and Sunny. A tree looks at one column at a time. This changes which question looks best at the root.</p>
+<p>Now look at the six-column tree. <code>Outlook_Overcast</code> has disappeared. Testing <code>Outlook_Rain</code> alone leaves Overcast and Sunny together. Testing <code>Outlook_Sunny</code> alone leaves Overcast and Rain together. To identify Overcast using these two columns, the tree would have to test both.</p>
+<p>In fact, the six-column tree starts with <code>Humidity_Normal ≤ 0.5</code>. Why?</p>
 </section>
 <section id="do-we-get-the-same-information-gain-as-in-class" class="level2">
 <h2 class="anchored" data-anchor-id="do-we-get-the-same-information-gain-as-in-class">Do we get the same information gain as in class?</h2>
@@ -828,11 +1406,11 @@ window.Quarto = {
 </div>
 <p>Both algorithms calculate information gain by subtracting the weighted entropy of the children from the entropy of the parent. The <strong>children are different</strong>.</p>
 <ul>
-<li><strong>Three branches in class</strong> give <span class="math inline">\(0.9403 - (5/14)(0.9710) - (4/14)(0) - (5/14)(0.9710) \approx 0.24675\)</span> bits. My slides show 0.246 using rounded intermediate values.</li>
+<li><strong>Three branches in class</strong> give <span class="math inline">\(0.940286 - (5/14)(0.970951) - (4/14)(0) - (5/14)(0.970951) \approx 0.24675\)</span> bits. My slides show 0.246 using rounded intermediate values.</li>
 <li><strong>Two branches in scikit-learn</strong> give <span class="math inline">\(0.9403 - (4/14)(0) - (10/14)(1) \approx 0.2260\)</span> bits.</li>
 </ul>
 <p>Where did the remaining 0.02075 bits go? If we now split those ten days into Sunny and Rain, we recover exactly that much, <span class="math inline">\((10/14)(1-0.9710)\)</span>. But on those ten days, splitting on Humidity gives 0.2781 bits within the branch, compared with 0.0290 for separating Sunny from Rain. So the greedy tree asks about Humidity next.</p>
-<p>Let’s calculate the gain for each possible root feature. For the numeric inputs we take the best split among the indicators for that feature. The headings 6, 10 and 4 refer to the number of input columns in each fit.</p>
+<p>Let’s calculate the gain for each possible root feature. For the numeric inputs we take the best split among the indicators for that feature. The headings 10, 4 and 6 give the number of input columns in each fit.</p>
 <div id="tennis-09" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> math <span class="im">import</span> log2</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -853,15 +1431,15 @@ window.Quarto = {
 <span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>    h, hl, hr <span class="op">=</span> t.impurity</span>
 <span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> h <span class="op">-</span> (nl <span class="op">*</span> hl <span class="op">+</span> nr <span class="op">*</span> hr) <span class="op">/</span> n</span>
 <span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Feature    ID3     6     10      4"</span>)</span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Feature    ID3    10      4      6"</span>)</span>
 <span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> col <span class="kw">in</span> X:</span>
-<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>    a <span class="op">=</span> best_gain(six.<span class="bu">filter</span>(like<span class="op">=</span>col <span class="op">+</span> <span class="st">"_"</span>))</span>
-<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>    b <span class="op">=</span> best_gain(ten.<span class="bu">filter</span>(like<span class="op">=</span>col <span class="op">+</span> <span class="st">"_"</span>))</span>
-<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>    c <span class="op">=</span> best_gain(four[[col]])</span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>    a <span class="op">=</span> best_gain(ten.<span class="bu">filter</span>(like<span class="op">=</span>col <span class="op">+</span> <span class="st">"_"</span>))</span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>    b <span class="op">=</span> best_gain(four[[col]])</span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>    c <span class="op">=</span> best_gain(six.<span class="bu">filter</span>(like<span class="op">=</span>col <span class="op">+</span> <span class="st">"_"</span>))</span>
 <span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>col<span class="sc">:8}</span><span class="ss"> </span><span class="sc">{</span>gain(X[col])<span class="sc">:.3f}</span><span class="ss">  </span><span class="sc">{</span>a<span class="sc">:.3f}</span><span class="ss">  </span><span class="sc">{</span>b<span class="sc">:.3f}</span><span class="ss">  </span><span class="sc">{</span>c<span class="sc">:.3f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Feature    ID3     6     10      4
-Outlook  0.247  0.102  0.226  0.226
+<pre><code>Feature    ID3    10      4      6
+Outlook  0.247  0.226  0.226  0.102
 Temp     0.029  0.025  0.025  0.025
 Humidity 0.152  0.152  0.152  0.152
 Windy    0.048  0.048  0.048  0.048</code></pre>
@@ -932,7 +1510,7 @@ Inputs 4   Score 0.75
 Inputs 1   Score 1.0</code></pre>
 </div>
 </div>
-<p>A single indicator separates one direction from the other three. We get 3/4 right. The categorical tree asks <em>“Is the direction in {North, South}?”</em> and gets 4/4 right. Give the one-hot tree another split and it can also get all four right.</p>
+<p>A single indicator separates one direction from the other three. We get 3/4 right. The categorical tree asks <em>“Is the direction in {North, South}?”</em> and gets 4/4 right. Give the one-hot tree another split and it can also get all four right. The advantage here is being able to group two categories on each side in one step.</p>
 </section>
 <section id="and-random-forests" class="level2">
 <h2 class="anchored" data-anchor-id="and-random-forests">And random forests?</h2>
@@ -954,7 +1532,7 @@ Inputs 4   Correct 14</code></pre>
 </div>
 <p>On 1.10.0, I saw a feature-name warning during the categorical forest fit. The model still identified all four categorical columns.</p>
 <p>In 1.10, the <a href="https://scikit-learn.org/stable/modules/generated/sklearn.tree.DecisionTreeClassifier.html#sklearn.tree.DecisionTreeClassifier">default best splitter</a> supports categorical inputs for binary classification and single-output regression, with at most 255 categories per feature.</p>
-<p>For Play Tennis, the change I like is that I can now give scikit-learn the same four columns I put on the board. I no longer have to explain why two zeros mean Overcast. I do still have to explain why my tree has three branches at the root and scikit-learn’s has two!</p>
+<p>For Play Tennis, the change I like is that I can now give scikit-learn the same four columns I put on the board. I can ask whether the outlook is overcast without first explaining a threshold of 0.5. I do still have to explain why my tree has three branches at the root and scikit-learn’s has two!</p>
 
 
 </section>
@@ -966,7 +1544,7 @@ main#quarto-document-content {min-width: 0; width: 100%}
 main#quarto-document-content pre {overflow-x: auto}
 main#quarto-document-content .math.display {display: block; overflow-x: auto}
 #title-block-header h1.title {text-wrap: balance}
-#tennis-splits {scroll-margin-top: 90px}
+:is(#tennis-splits, #tennis-tests) {scroll-margin-top: 90px}
 @media (max-width: 520px) {
   main#quarto-document-content table {font-size: min(3.6vw, .82rem)}
   main#quarto-document-content th, main#quarto-document-content td {padding: .42rem .3rem}
@@ -981,7 +1559,7 @@ main#quarto-document-content .math.display {display: block; overflow-x: auto}
     font-size: min(3.65vw, .82rem);
   }
 }
-#tennis-inputs, #tennis-paths, #tennis-splits {
+#tennis-inputs, #tennis-paths, :is(#tennis-splits, #tennis-tests) {
   --rule: var(--border-strong);
   container-type: inline-size;
   font-variant-numeric: tabular-nums;
@@ -989,39 +1567,60 @@ main#quarto-document-content .math.display {display: block; overflow-x: auto}
   margin: 1.3rem 0;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
-#tennis-inputs .matrices {display:grid; grid-template-columns: 1fr 1fr; gap: 1.3rem}
+#tennis-inputs .matrices {display:grid; grid-template-columns: 1.51fr 1fr; gap:.85rem}
+#tennis-inputs.compact .matrices {grid-template-columns: 1.08fr 1fr}
 #tennis-inputs .matrices > div {min-width: 0}
-#tennis-inputs p {font: inherit; font-size: .95rem; margin: 0}
-#tennis-inputs table {margin:.5rem 0; font-size:.81rem; color:inherit}
+#tennis-inputs .controls {display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.55rem; margin-bottom:.95rem; font-size:.85rem}
+#tennis-inputs button {
+  color:inherit; background:transparent; font-size:.81rem; font-weight:600;
+  margin:0; padding:.55rem .6rem; border:1px solid var(--rule); border-radius:6px; cursor:pointer;
+}
+#tennis-inputs button:hover {border-color:var(--accent)}
+#tennis-inputs button:active {transform:scale(.98)}
+#tennis-inputs button[aria-pressed=true] {color:var(--accent); background:var(--accent-soft); border-color:var(--accent)}
+#tennis-inputs p {font:inherit; font-size:.93rem; margin:0}
+#tennis-inputs table {margin:.5rem 0; font-size:.77rem; color:inherit; width:100%}
 #tennis-inputs :is(th,td) {
   white-space: nowrap;
-  padding:.34rem .24rem;
+  padding:.34rem .2rem;
   text-align:center !important;
-  vertical-align: middle;
-  letter-spacing: -.02em;
+  vertical-align:middle;
+  letter-spacing:-.02em;
 }
-#tennis-inputs tr > :first-child {font-weight:600; color:var(--muted)}
+#tennis-inputs thead tr:first-child th {font-weight:660; border-bottom:1px solid var(--rule)}
+#tennis-inputs thead tr:first-child th:not(:last-child), #tennis-inputs tbody td:first-child {border-right:1px solid var(--rule)}
+#tennis-inputs thead tr+tr th {font-weight:510; font-size:.73rem; letter-spacing:-.025em}
 #tennis-inputs tbody tr {cursor:pointer}
 #tennis-inputs tbody tr:hover > td {background:var(--surface-1)}
 #tennis-inputs tbody tr.selected > td {
   background:var(--accent-soft); color:var(--accent);
   font-weight:650; box-shadow:inset 0 1px var(--accent), inset 0 -1px var(--accent);
 }
-#tennis-inputs .matrices > div:first-child :is(td,th):is(:nth-child(3),:nth-child(5),:nth-child(6)) {border-right:1px solid var(--rule)}
-#tennis-inputs .matrices > div:last-child :is(td,th):last-child {border-left:1px solid var(--rule); font-weight:600}
-#tennis-inputs details {font-size:.86rem; padding:.5rem 0; margin:0}
-#tennis-inputs summary {cursor:pointer; color:var(--accent); font-weight:600}
-#tennis-inputs details > div {max-width:100%; overflow-x:auto}
-#tennis-inputs details table {margin:.7rem 0}
-#tennis-inputs details th {padding-inline:.35rem}
-@container (max-width: 705px) {
-  #tennis-inputs .matrices {grid-template-columns: minmax(0, 1fr); gap:.9rem}
-  #tennis-inputs details th:not(:first-child) {writing-mode:vertical-rl; transform:rotate(180deg)}
-  #tennis-inputs details :is(th, td) {padding:.35rem .12rem; font-size:min(3.9cqw, .8rem)}
-  #tennis-inputs details table {table-layout:fixed}
-  #tennis-inputs details th:first-child {width:13%}
-  #tennis-inputs .matrices table {font-size:min(3.9cqw, .86rem)}
-  #tennis-inputs .matrices :is(th,td) {padding:.36rem .12rem}
+#tennis-inputs .matrices td:first-child {font-weight:600}
+#tennis-inputs .matrices .end {border-right:1px solid var(--rule)}
+#tennis-inputs .matrices .one {font-weight:710}
+#tennis-inputs .matrices .zero {color:var(--muted)}
+#tennis-inputs .matrices .selected .zero {color:var(--accent);font-weight:400}
+#tennis-inputs .matrices > div:last-child tr:not(:first-child) th:last-child, #tennis-inputs .matrices > div:last-child td:last-child {border-left:1px solid var(--rule); font-weight:600}
+#tennis-inputs .example {font-size:.85rem; margin:.45rem 0 0}
+#tennis-inputs .bits {color:var(--accent);font-family:ui-monospace,monospace;white-space:nowrap}
+@container (max-width: 736px) {
+  #tennis-inputs .matrices, #tennis-inputs.compact .matrices {grid-template-columns:minmax(0,1fr);gap:.9rem}
+  #tennis-inputs .matrices table {font-size:min(3.95cqw, .85rem)}
+  #tennis-inputs .matrices :is(th,td) {padding:.31rem .11rem}
+  #tennis-inputs .matrices thead tr+tr th {font-size:min(3.8cqw,.8rem)}
+}
+@container (max-width: 490px) {
+  #tennis-inputs:not(.compact) .matrices > div:first-child thead tr+tr th {
+    writing-mode:vertical-rl; transform:rotate(180deg); height:6em;
+    padding:.34rem .1rem;
+  }
+  #tennis-inputs:not(.compact) .matrices > div:first-child thead tr+tr th.end {border-right:none; border-left:1px solid var(--rule)}
+  #tennis-inputs:not(.compact) .matrices > div:first-child table {table-layout:fixed}
+  #tennis-inputs:not(.compact) .matrices > div:first-child thead tr:first-child th:first-child {width:12%}
+  #tennis-inputs:not(.compact) .matrices > div:first-child thead tr:first-child th {font-size:min(3.55cqw,.76rem)}
+  #tennis-inputs .controls {font-size:.8rem}
+  #tennis-inputs button {font-size:.76rem; padding:.52rem .45rem}
 }
 #tennis-paths {border-block:1px solid var(--rule); padding:.9rem 0}
 #tennis-paths .choose {display:flex; gap:.7rem; flex-wrap:wrap; align-items:center; font-size:.9rem}
@@ -1039,20 +1638,51 @@ main#quarto-document-content .math.display {display: block; overflow-x: auto}
   #tennis-paths .steps b:not(:first-child) {margin-top:.45rem}
   #tennis-paths .choose span {flex-basis:100%}
 }
-#tennis-splits {display:grid; grid-template-columns:1fr 1fr; border-block:1px solid var(--rule); text-align:center}
-#tennis-splits .model {padding:1rem 0; font-size:.86rem}
-#tennis-splits .model + .model {border-left:1px solid var(--rule)}
-#tennis-splits .question {font-size:1.06rem; font-weight:650; padding:.3rem 0}
-#tennis-splits svg {width:100%; height:24px; display:block; color:var(--rule)}
-#tennis-splits .branches {display:flex; padding-top:.25rem}
-#tennis-splits .branches > div {flex:1}
-#tennis-splits b {display:block; margin-top:.3rem; font-weight:500; font-size:.76rem}
-#tennis-splits strong {display:block; color:var(--accent); margin-top:1rem}
+:is(#tennis-splits, #tennis-tests) {display:grid; grid-template-columns:1fr 1fr; border-block:1px solid var(--rule); text-align:center}
+:is(#tennis-splits, #tennis-tests) .model {padding:1rem 0; font-size:.86rem}
+:is(#tennis-splits, #tennis-tests) .model + .model {border-left:1px solid var(--rule)}
+:is(#tennis-splits, #tennis-tests) .question {font-size:1.06rem; font-weight:650; padding:.3rem 0}
+:is(#tennis-splits, #tennis-tests) svg {width:100%; height:24px; display:block; color:var(--rule)}
+:is(#tennis-splits, #tennis-tests) .branches {display:flex; padding-top:.25rem}
+:is(#tennis-splits, #tennis-tests) .branches > div {flex:1}
+:is(#tennis-splits, #tennis-tests) b {display:block; margin-top:.3rem; font-weight:500; font-size:.76rem}
+:is(#tennis-splits, #tennis-tests) strong {display:block; color:var(--accent); margin-top:1rem}
 @media(max-width:900px) {
-  #tennis-splits {grid-template-columns:1fr}
-  #tennis-splits .model + .model {border-left:0; border-top:1px solid var(--rule)}
+  :is(#tennis-splits, #tennis-tests) {grid-template-columns:1fr}
+  :is(#tennis-splits, #tennis-tests) .model + .model {border-left:0; border-top:1px solid var(--rule)}
 }
+#tennis-tests .d3 {font-weight:650; color:var(--accent)}
+#tennis-tests .d3 b {font-weight:650}
+#tennis-paths .steps span {max-width:100%; overflow-wrap:anywhere}
+@media (max-width:1050px) {#tennis-tests .question {font-size:.92rem}}
 </style>
+
+<template id="numeric-comparison">
+  <div class="model">
+    <div>10 indicators · Numeric split</div>
+    <div class="question">Outlook_Overcast ≤ 0.5?</div>
+    <svg aria-hidden="true" viewbox="0 0 120 24" preserveaspectratio="none">
+      <path d="M60 0V9H30V24" stroke="currentColor" fill="none" stroke-width="1.6" vector-effect="non-scaling-stroke"></path>
+      <path d="M60 0V9H90V24" stroke="var(--accent)" fill="none" stroke-width="2" vector-effect="non-scaling-stroke"></path>
+    </svg>
+    <div class="branches">
+      <div>0<b>Ask about humidity</b></div>
+      <div class="d3">1 · D3<b>Play = Yes</b></div>
+    </div>
+  </div>
+  <div class="model">
+    <div>4 features · Categorical split</div>
+    <div class="question">Outlook ∈ {Sunny, Rain}?</div>
+    <svg aria-hidden="true" viewbox="0 0 120 24" preserveaspectratio="none">
+      <path d="M60 0V9H30V24" stroke="currentColor" fill="none" stroke-width="1.6" vector-effect="non-scaling-stroke"></path>
+      <path d="M60 0V9H90V24" stroke="var(--accent)" fill="none" stroke-width="2" vector-effect="non-scaling-stroke"></path>
+    </svg>
+    <div class="branches">
+      <div>Sunny or Rain<b>Ask about humidity</b></div>
+      <div class="d3">Overcast · D3<b>Play = Yes</b></div>
+    </div>
+  </div>
+</template>
 
 <template id="root-comparison">
 <div class="model">
@@ -1086,15 +1716,17 @@ main#quarto-document-content .math.display {display: block; overflow-x: auto}
 (() => {
   const roots = document.querySelector("#tennis-splits");
   if (roots) roots.append(document.querySelector("#root-comparison").content.cloneNode(true));
+  const tests = document.querySelector("#tennis-tests");
+  if (tests) tests.append(document.querySelector("#numeric-comparison").content.cloneNode(true));
   const input = document.querySelector("#tennis-inputs");
   const paths = document.querySelector("#tennis-paths");
   if (!input || !paths) return;
   // Recorded from decision_path on the 14 rows, in the order used in fits.
-  const fitted = {"paths":[[["Normal = 0","Sunny = 1"],["Normal = 0","Sunny = 1"],["Normal = 0","Sunny = 0","Weak = 1"],["Normal = 0","Sunny = 0","Weak = 1"],["Normal = 1","Rain = 1","Weak = 1"],["Normal = 1","Rain = 1","Weak = 0"],["Normal = 1","Rain = 0"],["Normal = 0","Sunny = 1"],["Normal = 1","Rain = 0"],["Normal = 1","Rain = 1","Weak = 1"],["Normal = 1","Rain = 0"],["Normal = 0","Sunny = 0","Weak = 0","Rain = 0"],["Normal = 1","Rain = 0"],["Normal = 0","Sunny = 0","Weak = 0","Rain = 1"]],[["Overcast = 0","Normal = 0","Rain = 0"],["Overcast = 0","Normal = 0","Rain = 0"],["Overcast = 1"],["Overcast = 0","Normal = 0","Rain = 1","Strong = 0"],["Overcast = 0","Normal = 1","Weak = 1"],["Overcast = 0","Normal = 1","Weak = 0","Cool = 1"],["Overcast = 1"],["Overcast = 0","Normal = 0","Rain = 0"],["Overcast = 0","Normal = 1","Weak = 1"],["Overcast = 0","Normal = 1","Weak = 1"],["Overcast = 0","Normal = 1","Weak = 0","Cool = 0"],["Overcast = 1"],["Overcast = 1"],["Overcast = 0","Normal = 0","Rain = 1","Strong = 1"]],[["Outlook ∈ {Sunny, Rain}","Humidity = High","Outlook = Sunny"],["Outlook ∈ {Sunny, Rain}","Humidity = High","Outlook = Sunny"],["Outlook = Overcast"],["Outlook ∈ {Sunny, Rain}","Humidity = High","Outlook = Rain","Windy = Weak"],["Outlook ∈ {Sunny, Rain}","Humidity = Normal","Windy = Weak"],["Outlook ∈ {Sunny, Rain}","Humidity = Normal","Windy = Strong","Temp = Cool"],["Outlook = Overcast"],["Outlook ∈ {Sunny, Rain}","Humidity = High","Outlook = Sunny"],["Outlook ∈ {Sunny, Rain}","Humidity = Normal","Windy = Weak"],["Outlook ∈ {Sunny, Rain}","Humidity = Normal","Windy = Weak"],["Outlook ∈ {Sunny, Rain}","Humidity = Normal","Windy = Strong","Temp = Mild"],["Outlook = Overcast"],["Outlook = Overcast"],["Outlook ∈ {Sunny, Rain}","Humidity = High","Outlook = Rain","Windy = Strong"]]],"predictions":[["No","No","Yes","Yes","Yes","No","Yes","No","Yes","Yes","Yes","Yes","Yes","No"],["No","No","Yes","Yes","Yes","No","Yes","No","Yes","Yes","Yes","Yes","Yes","No"],["No","No","Yes","Yes","Yes","No","Yes","No","Yes","Yes","Yes","Yes","Yes","No"]],"full":{"headers":["Overcast","Rain","Sunny","Cool","Hot","Mild","High","Normal","Strong","Weak"],"data":[[0,0,1,0,1,0,1,0,0,1],[0,0,1,0,1,0,1,0,1,0],[1,0,0,0,1,0,1,0,0,1],[0,1,0,0,0,1,1,0,0,1],[0,1,0,1,0,0,0,1,0,1],[0,1,0,1,0,0,0,1,1,0],[1,0,0,1,0,0,0,1,1,0],[0,0,1,0,0,1,1,0,0,1],[0,0,1,1,0,0,0,1,0,1],[0,1,0,0,0,1,0,1,0,1],[0,0,1,0,0,1,0,1,1,0],[1,0,0,0,0,1,1,0,1,0],[1,0,0,0,1,0,0,1,0,1],[0,1,0,0,0,1,1,0,1,0]]}};
+  const fitted = {"paths":[[["Outlook_Overcast ≤ 0.5","Humidity_Normal ≤ 0.5","Outlook_Rain ≤ 0.5"],["Outlook_Overcast ≤ 0.5","Humidity_Normal ≤ 0.5","Outlook_Rain ≤ 0.5"],["Outlook_Overcast > 0.5"],["Outlook_Overcast ≤ 0.5","Humidity_Normal ≤ 0.5","Outlook_Rain > 0.5","Windy_Strong ≤ 0.5"],["Outlook_Overcast ≤ 0.5","Humidity_Normal > 0.5","Windy_Weak > 0.5"],["Outlook_Overcast ≤ 0.5","Humidity_Normal > 0.5","Windy_Weak ≤ 0.5","Temp_Cool > 0.5"],["Outlook_Overcast > 0.5"],["Outlook_Overcast ≤ 0.5","Humidity_Normal ≤ 0.5","Outlook_Rain ≤ 0.5"],["Outlook_Overcast ≤ 0.5","Humidity_Normal > 0.5","Windy_Weak > 0.5"],["Outlook_Overcast ≤ 0.5","Humidity_Normal > 0.5","Windy_Weak > 0.5"],["Outlook_Overcast ≤ 0.5","Humidity_Normal > 0.5","Windy_Weak ≤ 0.5","Temp_Cool ≤ 0.5"],["Outlook_Overcast > 0.5"],["Outlook_Overcast > 0.5"],["Outlook_Overcast ≤ 0.5","Humidity_Normal ≤ 0.5","Outlook_Rain > 0.5","Windy_Strong > 0.5"]],[["Outlook ∈ {Sunny, Rain}","Humidity = High","Outlook = Sunny"],["Outlook ∈ {Sunny, Rain}","Humidity = High","Outlook = Sunny"],["Outlook = Overcast"],["Outlook ∈ {Sunny, Rain}","Humidity = High","Outlook = Rain","Windy = Weak"],["Outlook ∈ {Sunny, Rain}","Humidity = Normal","Windy = Weak"],["Outlook ∈ {Sunny, Rain}","Humidity = Normal","Windy = Strong","Temp = Cool"],["Outlook = Overcast"],["Outlook ∈ {Sunny, Rain}","Humidity = High","Outlook = Sunny"],["Outlook ∈ {Sunny, Rain}","Humidity = Normal","Windy = Weak"],["Outlook ∈ {Sunny, Rain}","Humidity = Normal","Windy = Weak"],["Outlook ∈ {Sunny, Rain}","Humidity = Normal","Windy = Strong","Temp = Mild"],["Outlook = Overcast"],["Outlook = Overcast"],["Outlook ∈ {Sunny, Rain}","Humidity = High","Outlook = Rain","Windy = Strong"]],[["Humidity_Normal ≤ 0.5","Outlook_Sunny > 0.5"],["Humidity_Normal ≤ 0.5","Outlook_Sunny > 0.5"],["Humidity_Normal ≤ 0.5","Outlook_Sunny ≤ 0.5","Windy_Weak > 0.5"],["Humidity_Normal ≤ 0.5","Outlook_Sunny ≤ 0.5","Windy_Weak > 0.5"],["Humidity_Normal > 0.5","Outlook_Rain > 0.5","Windy_Weak > 0.5"],["Humidity_Normal > 0.5","Outlook_Rain > 0.5","Windy_Weak ≤ 0.5"],["Humidity_Normal > 0.5","Outlook_Rain ≤ 0.5"],["Humidity_Normal ≤ 0.5","Outlook_Sunny > 0.5"],["Humidity_Normal > 0.5","Outlook_Rain ≤ 0.5"],["Humidity_Normal > 0.5","Outlook_Rain > 0.5","Windy_Weak > 0.5"],["Humidity_Normal > 0.5","Outlook_Rain ≤ 0.5"],["Humidity_Normal ≤ 0.5","Outlook_Sunny ≤ 0.5","Windy_Weak ≤ 0.5","Outlook_Rain ≤ 0.5"],["Humidity_Normal > 0.5","Outlook_Rain ≤ 0.5"],["Humidity_Normal ≤ 0.5","Outlook_Sunny ≤ 0.5","Windy_Weak ≤ 0.5","Outlook_Rain > 0.5"]]],"predictions":[["No","No","Yes","Yes","Yes","No","Yes","No","Yes","Yes","Yes","Yes","Yes","No"],["No","No","Yes","Yes","Yes","No","Yes","No","Yes","Yes","Yes","Yes","Yes","No"],["No","No","Yes","Yes","Yes","No","Yes","No","Yes","Yes","Yes","Yes","Yes","No"]]};
   const matrices = document.createElement("div");
   matrices.className = "matrices";
   const tables = [...input.parentElement.querySelectorAll("table")].slice(0,2);
-  if (tables.length !== 2 || tables.some(t => t.rows.length !== 15)) return;
+  if (tables.length !== 2 || tables.some(t => t.tBodies[0].rows.length !== 14)) return;
   for (const table of tables) {
     const pane = document.createElement("div");
     const label = table.previousElementSibling;
@@ -1102,37 +1734,64 @@ main#quarto-document-content .math.display {display: block; overflow-x: auto}
     pane.append(label, table);
     matrices.append(pane);
   }
-  input.append(matrices);
-  const hint = document.createElement("div");
-  hint.textContent = "Select a day in either table to highlight the same row in both.";
-  hint.style.cssText = "font-size:.82rem; margin-bottom:.4rem";
-  input.prepend(hint);
-  const details = document.createElement("details");
-  const row = (cells, tag) => "<tr>" + cells.map(s => `<${tag}>${s}</${tag}>`).join("") + "</tr>";
-  const summary = document.createElement("summary");
-  summary.textContent = "Show all 10 one-hot columns";
-  const scroll = document.createElement("div");
-  scroll.tabIndex = 0;
-  const full = document.createElement("table");
-  full.className = "table";
-  full.setAttribute("aria-label", "Full one-hot encoding");
-  full.createTHead().innerHTML = row(["Day", ...fitted.full.headers], "th");
-  full.createTBody().innerHTML = fitted.full.data.map((v, i) => row(["D"+(i+1), ...v], "td")).join("");
-  scroll.append(full);
-  details.append(summary, scroll);
-  input.append(details);
-  tables.push(full);
-  details.addEventListener('toggle', () => { summary.textContent = details.open ? 'Hide the 10 one-hot columns' : 'Show all 10 one-hot columns'; });
-
+  const controls = document.createElement("div");
+  controls.className = "controls";
+  controls.innerHTML = `<span>Select any day to compare its two representations.</span>
+    <div role="group" aria-label="Numeric encoding">
+      <button type="button" value="10">All 10 indicators</button>
+      <button type="button" value="6">Drop first · 6</button>
+    </div>`;
+  const example = document.createElement("div");
+  example.className = "example";
+  example.setAttribute("aria-live", "polite");
+  input.append(controls, matrices, example);
+  const [numeric, categorical] = tables;
+  const groups = [...numeric.tHead.rows[0].cells].slice(1);
+  const widths = groups.map(cell => cell.colSpan);
+  const columns = [...numeric.tHead.rows[1].cells];
+  const rows = [...numeric.tBodies[0].rows];
+  const indicators = rows.map(r => [...r.cells].slice(1));
+  const buttons = [...controls.querySelectorAll("button")];
+  function encoding(count) {
+    const drop = count === 6;
+    input.classList.toggle("compact",drop);
+    buttons.forEach(b => b.setAttribute("aria-pressed", String(+b.value === count)));
+    const title = `Numeric input · ${count} columns`;
+    numeric.previousElementSibling.querySelector("strong").textContent = title;
+    numeric.setAttribute("aria-label", title);
+    let offset = 0;
+    groups.forEach((header, i) => {
+      header.colSpan = widths[i] - Number(drop);
+      for (let j = 0; j < widths[i]; j++) {
+        const k = offset+j;
+        const end = j === widths[i]-1 && i < groups.length-1;
+        columns[k].hidden = drop && j===0;
+        columns[k].classList.toggle("end",end);
+        indicators.forEach(r => {
+          r[k].hidden = columns[k].hidden;
+          r[k].classList.toggle("end",end);
+          r[k].classList.add(r[k].textContent.trim()==="1" ? "one" : "zero");
+        });
+      }
+      offset += widths[i];
+    });
+    trace(+select.value);
+  }
+  function describe(i) {
+    const bits = indicators[i].filter(cell=>!cell.hidden).map(cell=>cell.textContent.trim());
+    const day = days[i];
+    example.innerHTML = `<b>${day[0]}</b> &nbsp;<span class="bits">${bits.join(" ")}</span> &nbsp;→&nbsp; ${day.slice(1,5).join(", ")}`;
+  }
   paths.innerHTML = `<div class="choose"><label for="tennis-day">Trace a day</label>
     <select id="tennis-day"></select><span></span></div>
     <div class="steps" aria-live="polite"></div>`;
   const select = paths.querySelector("select");
   const days = [...tables[1].tBodies[0].rows].map(r => [...r.cells].map(c => c.textContent.trim()));
   days.forEach(([day], i) => select.add(new Option(day, i)));
-  const labels = ["6 indicators", "10 indicators", "4 features"];
+  const labels = ["10 indicators", "4 features", "6 indicators"];
   function trace(i) {
     select.value = String(i);
+    describe(i);
     for (const table of tables) {
       [...table.tBodies[0].rows].forEach((r, j) => r.classList.toggle("selected", i === j));
     }
@@ -1160,7 +1819,9 @@ main#quarto-document-content .math.display {display: block; overflow-x: auto}
   }
   tables.forEach(t => [...t.tBodies[0].rows].forEach((r,i) => r.addEventListener("click", () => trace(i))));
   select.addEventListener("change", () => trace(+select.value));
-  trace(2);
+  buttons.forEach(b=>b.addEventListener("click",()=>encoding(+b.value)));
+  select.value = "2";
+  encoding(10);
 })();
 </script>
 <script id="quarto-html-after-body" type="application/javascript">
