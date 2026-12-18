@@ -8,9 +8,9 @@
 
 <meta name="author" content="Nipun Batra">
 <meta name="dcterms.date" content="2026-12-18">
-<meta name="description" content="When I teach decision trees, I split Outlook into Sunny, Overcast and Rain. What tree does scikit-learn learn from the same 14 days?">
+<meta name="description" content="Outlook can be Sunny, Overcast or Rain. How does a binary tree split it?">
 
-<title>Play Tennis with scikit-learn 1.10 – Nipun Batra Blog</title>
+<title>Play Tennis with CART in scikit-learn 1.10 – Nipun Batra Blog</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -150,12 +150,12 @@ window.Quarto = {
 };
 </script>
 
-<meta property="og:title" content="Play Tennis with scikit-learn 1.10 – Nipun Batra Blog">
-<meta property="og:description" content="When I teach decision trees, I split Outlook into Sunny, Overcast and Rain. What tree does scikit-learn learn from the same 14 days?">
+<meta property="og:title" content="Play Tennis with CART in scikit-learn 1.10 – Nipun Batra Blog">
+<meta property="og:description" content="Outlook can be Sunny, Overcast or Rain. How does a binary tree split it?">
 <meta property="og:image" content="play-tennis/figures/outlook.png">
 <meta property="og:site_name" content="Nipun Batra Blog">
-<meta name="twitter:title" content="Play Tennis with scikit-learn 1.10 – Nipun Batra Blog">
-<meta name="twitter:description" content="When I teach decision trees, I split Outlook into Sunny, Overcast and Rain. What tree does scikit-learn learn from the same 14 days?">
+<meta name="twitter:title" content="Play Tennis with CART in scikit-learn 1.10 – Nipun Batra Blog">
+<meta name="twitter:description" content="Outlook can be Sunny, Overcast or Rain. How does a binary tree split it?">
 <meta name="twitter:image" content="play-tennis/figures/outlook.png">
 <meta name="twitter:card" content="summary_large_image">
 </head>
@@ -363,10 +363,10 @@ window.Quarto = {
 <header id="title-block-header" class="quarto-title-block default page-columns page-full">
   <div class="quarto-title-banner page-columns page-full">
     <div class="quarto-title column-body">
-      <div class="quarto-title-block"><div><h1 class="title">Play Tennis with scikit-learn 1.10</h1><button type="button" class="btn code-tools-button dropdown-toggle" id="quarto-code-tools-menu" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi"></i> Code</button><ul class="dropdown-menu dropdown-menu-end" aria-labelelledby="quarto-code-tools-menu"><li><a id="quarto-show-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Show All Code</a></li><li><a id="quarto-hide-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Hide All Code</a></li></ul></div></div>
+      <div class="quarto-title-block"><div><h1 class="title">Play Tennis with CART in scikit-learn 1.10</h1><button type="button" class="btn code-tools-button dropdown-toggle" id="quarto-code-tools-menu" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi"></i> Code</button><ul class="dropdown-menu dropdown-menu-end" aria-labelelledby="quarto-code-tools-menu"><li><a id="quarto-show-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Show All Code</a></li><li><a id="quarto-hide-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Hide All Code</a></li></ul></div></div>
                   <div>
         <div class="description">
-          When I teach decision trees, I split Outlook into Sunny, Overcast and Rain. What tree does scikit-learn learn from the same 14 days?
+          Outlook can be Sunny, Overcast or Rain. How does a binary tree split it?
         </div>
       </div>
                           <div class="quarto-categories">
@@ -1276,76 +1276,109 @@ No
 </tr>
 </tbody>
 </table>
-<section id="the-tree-i-draw-in-class" class="level2">
-<h2 class="anchored" data-anchor-id="the-tree-i-draw-in-class">The tree I draw in class</h2>
-<p>We played on 2 of the 5 sunny days, all 4 overcast days and 3 of the 5 rainy days. Let <span class="math inline">\(H(a,b)\)</span> denote the entropy in bits of <span class="math inline">\(a\)</span> Yes and <span class="math inline">\(b\)</span> No examples. For <code>Outlook</code>, we get</p>
+<section id="cart-with-categorical-features" class="level2">
+<h2 class="anchored" data-anchor-id="cart-with-categorical-features">CART with categorical features</h2>
+<p><a href="https://scikit-learn.org/stable/modules/tree.html#tree-algorithms-id3-c4-5-c5-0-and-cart">Scikit-learn uses CART</a>. Every split has <strong>two branches</strong>. So, how do we split <code>Outlook</code>, which has three possible values?</p>
+<p>I set the pandas dtype to <code>category</code> and use <code>categorical_features="from_dtype"</code>. With <code>criterion="entropy"</code>, we can compare the three possible ways of dividing the days by their outlook.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">One branch</th>
+<th style="text-align: left;">Other branch</th>
+<th style="text-align: right;">Gain (bits)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Sunny</td>
+<td style="text-align: left;">Overcast, Rain</td>
+<td style="text-align: right;">0.102</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Overcast</strong></td>
+<td style="text-align: left;"><strong>Sunny, Rain</strong></td>
+<td style="text-align: right;"><strong>0.226</strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Rain</td>
+<td style="text-align: left;">Sunny, Overcast</td>
+<td style="text-align: right;">0.003</td>
+</tr>
+</tbody>
+</table>
+<p>Let’s work out the middle row. We played on all four overcast days. Of the remaining ten days, we played on five. If <span class="math inline">\(H(a,b)\)</span> is the entropy of <span class="math inline">\(a\)</span> Yes and <span class="math inline">\(b\)</span> No examples, the information gain in bits is</p>
 <p><span class="math display">\[
 \begin{aligned}
-IG &amp;= H(9,5) - \tfrac{5}{14}H(2,3) \\
-   &amp;\quad - \tfrac{4}{14}H(4,0) - \tfrac{5}{14}H(3,2) \\
-   &amp;\approx 0.247.
+IG &amp;= H(9,5) - \tfrac{4}{14}H(4,0) \\
+   &amp;\quad - \tfrac{10}{14}H(5,5) \\
+   &amp;= 0.9403 - 0 - \tfrac{10}{14} \times 1 \\
+   &amp;\approx 0.226.
 \end{aligned}
 \]</span></p>
-<p><code>Outlook</code> has the highest gain. We split three ways and repeat the calculation for the sunny and rainy days.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="play-tennis/figures/class.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="The ID3 tree from class. The number at each leaf counts the days that reach it."><img src="play-tennis/figures/class.svg" class="img-fluid figure-img" alt="The ID3 tree from class. The number at each leaf counts the days that reach it."></a></p>
-<figcaption>The ID3 tree from class. The number at each leaf counts the days that reach it.</figcaption>
+<p><a href="play-tennis/figures/categorical.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="CART with four categorical features. The numbers at the leaves count training days."><img src="play-tennis/figures/categorical.svg" class="img-fluid figure-img" alt="CART with four categorical features. The numbers at the leaves count training days."></a></p>
+<figcaption>CART with four categorical features. The numbers at the leaves count training days.</figcaption>
 </figure>
 </div>
+<blockquote class="blockquote">
+<p><strong>A note for my students.</strong> In class, I use <a href="play-tennis/figures/class.svg">ID3</a>. Sunny, Overcast and Rain get a branch each. Keeping Sunny and Rain separate gives us a gain of <strong>0.247 bits</strong>. Native categorical support in scikit-learn still gives us a binary tree.</p>
+</blockquote>
 </section>
-<section id="with-categorical-features" class="level2">
-<h2 class="anchored" data-anchor-id="with-categorical-features">With categorical features</h2>
-<p>I set the pandas dtype to <code>category</code> and pass <code>categorical_features="from_dtype"</code> to <code>DecisionTreeClassifier</code>.</p>
-<p>scikit-learn also picks <code>Outlook</code>. But it makes a <strong>binary split</strong>. Overcast goes to one child. Sunny and Rain go to the other, with 5 Yes and 5 No.&nbsp;The gain is now <span class="math inline">\(H(9,5) - \tfrac{10}{14}H(5,5) - \tfrac{4}{14}H(4,0) = 0.226\)</span> bits.</p>
+<section id="cart-with-one-hot-encoding" class="level2">
+<h2 class="anchored" data-anchor-id="cart-with-one-hot-encoding">CART with one-hot encoding</h2>
+<p>Now I use <code>pd.get_dummies(X)</code> and fit CART on ten numeric columns. The first split is <code>Outlook_Overcast ≤ 0.5</code>. For D3, this column is 1. We go right and predict Yes.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="play-tennis/figures/categorical.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="The fitted tree. Each branch shows the categories seen on that path."><img src="play-tennis/figures/categorical.svg" class="img-fluid figure-img" alt="The fitted tree. Each branch shows the categories seen on that path."></a></p>
-<figcaption>The fitted tree. Each branch shows the categories seen on that path.</figcaption>
+<p><a href="play-tennis/figures/numeric.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="CART with ten one-hot columns. Each split tests a 0/1 indicator at 0.5."><img src="play-tennis/figures/numeric.svg" class="img-fluid figure-img" alt="CART with ten one-hot columns. Each split tests a 0/1 indicator at 0.5."></a></p>
+<figcaption>CART with ten one-hot columns. Each split tests a 0/1 indicator at 0.5.</figcaption>
 </figure>
 </div>
-</section>
-<section id="with-numeric-features" class="level2">
-<h2 class="anchored" data-anchor-id="with-numeric-features">With numeric features</h2>
-<p>After one-hot encoding, the tree sees ten columns of zeros and ones. It splits <code>Outlook_Overcast</code> at 0.5. On D3 this column is 1, so we go right and predict Yes.</p>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><a href="play-tennis/figures/numeric.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="The tree learnt from the ten one-hot columns."><img src="play-tennis/figures/numeric.svg" class="img-fluid figure-img" alt="The tree learnt from the ten one-hot columns."></a></p>
-<figcaption>The tree learnt from the ten one-hot columns.</figcaption>
-</figure>
-</div>
-<p>Both trees isolate the same four overcast days at the root, so the gain is the same, <strong>0.226 bits</strong>. All three trees classify all 14 training days correctly.</p>
-<p>If we drop one column per feature, we lose <code>Outlook_Overcast</code>. Now Overcast means both Rain and Sunny are 0. The <a href="play-tennis/figures/reduced.svg">six-column tree</a> splits first on <code>Humidity_Normal</code> (0.152 bits).</p>
+<p>Both trees isolate the same four overcast days, so both get <strong>0.226 bits</strong> at the root. Both classify all 14 training days correctly.</p>
+<p>What if we drop one column per feature? We lose <code>Outlook_Overcast</code>. Overcast now means both Rain and Sunny are 0. We need two tests to check this. The <a href="play-tennis/figures/reduced.svg">six-column tree</a> picks <code>Humidity_Normal</code> first, with a gain of 0.152 bits.</p>
 <p><a href="https://colab.research.google.com/github/nipunbatra/blog/blob/master/posts/2026-12-18-play-tennis.ipynb">Run the notebook in Colab</a></p>
 <div id="tennis-01" class="cell" data-execution_count="1">
 <details class="code-fold">
-<summary>Python code for the fitted trees</summary>
+<summary>Fit both trees and calculate the gains</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># %pip install scikit-learn==1.10.0 pandas==3.1.2</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.tree <span class="im">import</span> DecisionTreeClassifier</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>url <span class="op">=</span> (</span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"https://raw.githubusercontent.com/nipunbatra/ml-teaching/"</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"3fee9f2a16d7601624c35806c73a32a3b1acc756/"</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">"shared/datasets/tennis-discrete-output.csv"</span></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.read_csv(url, index_col<span class="op">=</span><span class="st">"Day"</span>)</span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>X, y <span class="op">=</span> df.drop(columns<span class="op">=</span><span class="st">"Play"</span>), df[<span class="st">"Play"</span>]</span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>params <span class="op">=</span> <span class="bu">dict</span>(criterion<span class="op">=</span><span class="st">"entropy"</span>, random_state<span class="op">=</span><span class="dv">0</span>)</span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>four <span class="op">=</span> X.astype(<span class="st">"category"</span>)</span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>native <span class="op">=</span> DecisionTreeClassifier(</span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    <span class="op">**</span>params, categorical_features<span class="op">=</span><span class="st">"from_dtype"</span></span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>).fit(four, y)</span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>ten <span class="op">=</span> pd.get_dummies(X, dtype<span class="op">=</span><span class="bu">int</span>)</span>
-<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>one_hot <span class="op">=</span> DecisionTreeClassifier(<span class="op">**</span>params).fit(ten, y)</span>
-<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>six <span class="op">=</span> pd.get_dummies(X, drop_first<span class="op">=</span><span class="va">True</span>, dtype<span class="op">=</span><span class="bu">int</span>)</span>
-<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>reduced <span class="op">=</span> DecisionTreeClassifier(<span class="op">**</span>params).fit(six, y)</span>
-<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> tree, data <span class="kw">in</span> [(native, four), (one_hot, ten), (reduced, six)]:</span>
-<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> tree.score(data, y) <span class="op">==</span> <span class="dv">1</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> math <span class="im">import</span> log2</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>url <span class="op">=</span> (</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"https://raw.githubusercontent.com/nipunbatra/ml-teaching/"</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">"3fee9f2a16d7601624c35806c73a32a3b1acc756/"</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">"shared/datasets/tennis-discrete-output.csv"</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.read_csv(url, index_col<span class="op">=</span><span class="st">"Day"</span>)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>X, y <span class="op">=</span> df.drop(columns<span class="op">=</span><span class="st">"Play"</span>), df[<span class="st">"Play"</span>]</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>params <span class="op">=</span> <span class="bu">dict</span>(criterion<span class="op">=</span><span class="st">"entropy"</span>, random_state<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>four <span class="op">=</span> X.astype(<span class="st">"category"</span>)</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>native <span class="op">=</span> DecisionTreeClassifier(</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    <span class="op">**</span>params, categorical_features<span class="op">=</span><span class="st">"from_dtype"</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>).fit(four, y)</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>ten <span class="op">=</span> pd.get_dummies(X, dtype<span class="op">=</span><span class="bu">int</span>)</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>one_hot <span class="op">=</span> DecisionTreeClassifier(<span class="op">**</span>params).fit(ten, y)</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>six <span class="op">=</span> pd.get_dummies(X, drop_first<span class="op">=</span><span class="va">True</span>, dtype<span class="op">=</span><span class="bu">int</span>)</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>reduced <span class="op">=</span> DecisionTreeClassifier(<span class="op">**</span>params).fit(six, y)</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> tree, data <span class="kw">in</span> [(native, four), (one_hot, ten), (reduced, six)]:</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> tree.score(data, y) <span class="op">==</span> <span class="dv">1</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> entropy(labels):</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>    p <span class="op">=</span> labels.value_counts(normalize<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">-</span><span class="bu">sum</span>(v <span class="op">*</span> log2(v) <span class="cf">for</span> v <span class="kw">in</span> p)</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> gain(groups):</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>    after <span class="op">=</span> <span class="bu">sum</span>(<span class="bu">len</span>(g) <span class="op">*</span> entropy(g) <span class="cf">for</span> _, g <span class="kw">in</span> y.groupby(groups))</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> entropy(y) <span class="op">-</span> after <span class="op">/</span> <span class="bu">len</span>(y)</span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> value <span class="kw">in</span> X[<span class="st">"Outlook"</span>].unique():</span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(value, <span class="bu">round</span>(gain(X[<span class="st">"Outlook"</span>] <span class="op">==</span> value), <span class="dv">3</span>))</span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"ID3"</span>, <span class="bu">round</span>(gain(X[<span class="st">"Outlook"</span>]), <span class="dv">3</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 
